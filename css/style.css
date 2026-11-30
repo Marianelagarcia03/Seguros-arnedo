@@ -4279,7 +4279,7 @@ body:not(.ad-body):not(.fx-body) .site-header.is-open {
 
 /* ---------- Compañías ---------- */
 .logo-grid {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
 }
 
 .logo-tile {
