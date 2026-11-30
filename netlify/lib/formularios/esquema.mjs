@@ -261,7 +261,7 @@ export function plantillaAltaAutomotor() {
         title: "Forma de pago",
         description: "Elegí cómo querés abonar la póliza. Tus datos de pago se guardan cifrados.",
         fields: [
-          { id: "forma_pago", type: "select", label: "Forma de pago", required: true, options: ["Débito por CBU", "Tarjeta de crédito"] },
+          { id: "forma_pago", type: "select", label: "Forma de pago", required: true, options: ["Débito por CBU", "Tarjeta de crédito", "Efectivo"] },
           { id: "nota_cvu", type: "note", variant: "warning", label: "Por disposiciones operativas y de las entidades bancarias con las que trabajamos, no se admiten CVU de billeteras virtuales para la adhesión al débito automático. Se requiere CBU bancario.", show: { field: "forma_pago", value: "Débito por CBU" } },
           { id: "banco", type: "text", label: "Banco", required: true, placeholder: "Ej.: Banco de Córdoba", show: { field: "forma_pago", value: "Débito por CBU" } },
           { id: "cbu", type: "cbu", label: "CBU (22 números)", required: true, placeholder: "22 números, sin espacios", show: { field: "forma_pago", value: "Débito por CBU" } },
