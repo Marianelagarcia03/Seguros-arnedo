@@ -25,7 +25,7 @@
     otro: "Otro seguro"
   };
   var OTROS = { moto: "Seguro de moto", vida: "Seguro de vida", retiro: "Seguro de retiro", comercio: "Integral de comercio", caucion: "Seguro de caución", agro: "Seguro agropecuario", art: "ART", rc: "Responsabilidad civil", otro: "Otro" };
-  var COBERTURA = { tarjeta: "Tarjeta de crédito", cbu: "Débito por CBU" };
+  var COBERTURA = { tarjeta: "Tarjeta de crédito", cbu: "Débito por CBU", efectivo: "Efectivo" };
 
   var $ = function (id) { return document.getElementById(id); };
   var statusBox = $("cotizar-status");

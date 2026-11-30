@@ -19,7 +19,7 @@ export const TIPOS = {
   otro: "Otro seguro",
 };
 const OTROS = { moto: "Seguro de moto", vida: "Seguro de vida", retiro: "Seguro de retiro", comercio: "Integral de comercio", caucion: "Seguro de caución", agro: "Seguro agropecuario", art: "ART", rc: "Responsabilidad civil", otro: "Otro" };
-const PAGO = { tarjeta: "Tarjeta de crédito", cbu: "Débito por CBU" };
+const PAGO = { tarjeta: "Tarjeta de crédito", cbu: "Débito por CBU", efectivo: "Efectivo" };
 const COBERTURAS = ["Responsabilidad civil", "Terceros", "Terceros completo", "Todo riesgo", "No lo sé"];
 
 /* ---------- Utilidades ---------- */
@@ -81,7 +81,7 @@ export function validate(body) {
     need("auto_modelo", null, 80);
     need("auto_patente", "plate", 10);
     pick("auto_gnc", ["si", "no"]);
-    pick("auto_pago", ["tarjeta", "cbu"]);
+    pick("auto_pago", ["tarjeta", "cbu", "efectivo"]);
     pick("auto_tiene_seguro", ["si", "no"]);
     if (d.auto_tiene_seguro === "si") {
       need("auto_cia_actual", null, 80);
