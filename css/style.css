@@ -3947,6 +3947,10 @@ body:not(.ad-body):not(.fx-body) .site-header.is-open {
 }
 
 .brand img {
+  padding: 2px;
+  background: linear-gradient(145deg, #f3d08f, #e8b866 45%, #b8873a);
+  border-radius: 10px;
+  box-sizing: border-box;
   box-shadow: none;
 }
 
@@ -4240,14 +4244,19 @@ body:not(.ad-body):not(.fx-body) .site-header.is-open {
 }
 
 /* ---------- Asesor ---------- */
+/* Fondo más claro que el petróleo base para que el logo azul marino resalte */
 .advisor-card {
-  background: var(--c-petrol);
+  background: linear-gradient(160deg, #245d73 0%, #1c4d61 100%);
   border: 0;
   box-shadow: var(--shadow);
 }
 
+/* Logo con marco dorado fino */
 .advisor-card img {
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  padding: 3px;
+  background: linear-gradient(145deg, #f3d08f, #e8b866 45%, #b8873a);
+  border-radius: 24px;
+  box-shadow: 0 0 0 4px rgba(232, 184, 102, 0.1), 0 14px 34px rgba(0, 0, 0, 0.45);
 }
 
 .advisor-role {
