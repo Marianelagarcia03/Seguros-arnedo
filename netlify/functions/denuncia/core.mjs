@@ -28,6 +28,7 @@ export const TIPOS = {
 };
 const CON_CONDUCTOR = ["choque", "otro"]; // conductor, terceros y carnet
 const SIN_LESIONADOS_NI_TESTIGOS = ["cristales", "granizo"];
+const SIN_POLICIA = ["granizo"]; // en granizo no se pide denuncia policial
 export const FENOMENOS = {
   granizo: "Granizo",
   tormenta: "Tormenta o viento (caída de árbol, rama u objeto)",
@@ -202,6 +203,7 @@ export async function parseAndValidate(fd) {
   // no se pregunta por la policía y se registra como «Sí».
   const conRueda = (data.rotura || []).includes("rueda");
   if (conRueda) { data.policia = "si"; data.policia_detalle = ""; }
+  else if (SIN_POLICIA.includes(data.tipo)) { data.policia = ""; data.policia_detalle = ""; }
   else choice("policia");
   if (data.policia === "si" && !conRueda) need("policia_detalle", null, 600, true);
   if (conLesionados) {
@@ -314,12 +316,13 @@ export function buildEmail(d, ref) {
   }
   L.push(`Relato de los hechos: ${d.relato}`);
   const conLesionados = !SIN_LESIONADOS_NI_TESTIGOS.includes(d.tipo);
-  sec(conLesionados ? "LESIONADOS, POLICÍA Y TESTIGOS" : "DENUNCIA POLICIAL");
+  const conPolicia = !SIN_POLICIA.includes(d.tipo);
+  if (conLesionados || conPolicia) sec(conLesionados ? "LESIONADOS, POLICÍA Y TESTIGOS" : "DENUNCIA POLICIAL");
   if (conLesionados) {
     L.push(`¿Hubo personas lesionadas?: ${siNo(d.lesionados)}`);
     if (d.lesionados === "si") L.push(`Detalle de lesionados: ${d.lesionados_detalle}`);
   }
-  L.push(`¿Intervino la policía o hay denuncia policial?: ${siNo(d.policia)}`);
+  if (conPolicia) L.push(`¿Intervino la policía o hay denuncia policial?: ${siNo(d.policia)}`);
   if (d.policia === "si" && !(d.rotura || []).includes("rueda")) L.push(`Comisaría y número de denuncia: ${opt(d.policia_detalle)}`);
   if ((d.rotura || []).includes("rueda")) L.push("Denuncia policial: obligatoria por robo de rueda (foto adjunta).");
   if (conLesionados) {
@@ -431,7 +434,7 @@ async function logToSheets(d, ref, env, fetchImpl) {
     hora: d.hora,
     direccion: d.direccion,
     lesionados: SIN_LESIONADOS_NI_TESTIGOS.includes(d.tipo) ? "No aplica" : siNo(d.lesionados),
-    policia: siNo(d.policia),
+    policia: SIN_POLICIA.includes(d.tipo) ? "No aplica" : siNo(d.policia),
     terceros: d.terceros.length,
     plazo_vence: dmy(plusDays(d.fecha, 3)),
     estado: "Nueva",
