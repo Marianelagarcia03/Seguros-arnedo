@@ -9,6 +9,7 @@ export const LIMITS = {
   carnet: 2 * 1024 * 1024,   // por foto del carnet, ya comprimida en el navegador
   extra: 1.3 * 1024 * 1024,  // por foto de daños o de papeles del tercero
   danios: 4,                 // fotos de daños
+  denunciaPolicial: 3,       // fotos de la denuncia policial (robo de rueda)
   docs: 3,                   // fotos de papeles por tercero
   terceros: 10,
 };
@@ -22,10 +23,20 @@ export const TIPOS = {
   robo: "Robo o hurto",
   incendio: "Incendio",
   granizo: "Granizo o fenómeno climático",
-  cristales: "Rotura de cristales o cerraduras",
+  cristales: "Rotura de cristales, cerraduras o robo de rueda",
   otro: "Otro",
 };
 const CON_CONDUCTOR = ["choque", "otro"]; // conductor, terceros y carnet
+const SIN_LESIONADOS_NI_TESTIGOS = ["cristales"];
+export const ROTURAS = {
+  parabrisas: "Parabrisas",
+  luneta: "Luneta (vidrio trasero)",
+  lateral: "Cristal lateral o de puerta",
+  techo: "Techo o techo solar",
+  cerradura: "Cerradura",
+  rueda: "Robo de rueda",
+  otro: "Otro",
+};
 const COMPANIAS = ["Zurich", "La Segunda", "Federación Patronal", "San Cristóbal", "Sancor Seguros", "Galicia Seguros", "Mercantil Andina", "No lo sé"];
 
 const TERCERO_FIELDS = [
@@ -85,7 +96,7 @@ function sniffImage(b) {
 
 async function readImages(fd, key, { max, limit, required, label }, errors) {
   const files = fd.getAll(key).filter((f) => f && typeof f !== "string" && f.size);
-  if (required && !files.length) { errors[key] = `Subí la foto del ${label}.`; return []; }
+  if (required && !files.length) { errors[key] = /^(la|las|los) /.test(label) ? `Subí la foto de ${label}.` : `Subí la foto del ${label}.`; return []; }
   if (files.length > max) { errors[key] = `Podés enviar hasta ${max} fotos.`; return []; }
   const out = [];
   for (const f of files) {
@@ -139,14 +150,30 @@ export async function parseAndValidate(fd) {
     need("otro_vehiculo", null, 600);
     need("impacto", null, 200);
   }
+  data.rotura = [];
+  data.denunciaPolicial = [];
+  if (data.tipo === "cristales") {
+    const vals = fd.getAll("rotura").filter((v) => typeof v === "string");
+    data.rotura = Object.keys(ROTURAS).filter((k) => vals.includes(k));
+    if (!data.rotura.length || data.rotura.length !== new Set(vals).size) errors.rotura = "Marcá al menos una opción.";
+    if (data.rotura.includes("rueda")) {
+      data.denunciaPolicial = await readImages(fd, "denuncia_policial", { max: LIMITS.denunciaPolicial, limit: LIMITS.extra, required: true, label: "la denuncia policial" }, errors);
+      if (!data.denunciaPolicial.length && !errors.denuncia_policial) errors.denuncia_policial = "Para el robo de rueda subí la foto de la denuncia policial.";
+    }
+  }
   need("relato", null, 5000);
 
-  choice("lesionados");
-  if (data.lesionados === "si") need("lesionados_detalle", null, 1500);
+  const conLesionados = !SIN_LESIONADOS_NI_TESTIGOS.includes(data.tipo);
+  if (conLesionados) {
+    choice("lesionados");
+    if (data.lesionados === "si") need("lesionados_detalle", null, 1500);
+  }
   choice("policia");
   if (data.policia === "si") need("policia_detalle", null, 600, true);
-  choice("testigos");
-  if (data.testigos === "si") need("testigos_detalle", null, 800);
+  if (conLesionados) {
+    choice("testigos");
+    if (data.testigos === "si") need("testigos_detalle", null, 800);
+  }
 
   if (conConductor) {
     choice("asegurado_conducia");
@@ -207,6 +234,7 @@ function attachmentsFor(d) {
     add(d.carnet.dorso, `Carnet-DORSO-${d.patente}`);
   }
   d.fotosDanios.forEach((f, i) => add(f, `Danios-${i + 1}-${d.patente}`));
+  (d.denunciaPolicial || []).forEach((f, i) => add(f, `DenunciaPolicial-${i + 1}-${d.patente}`));
   d.terceros.forEach((t, i) => (t.docs || []).forEach((f, j) => add(f, `Tercero${i + 1}-Papeles-${j + 1}`)));
   return out;
 }
@@ -240,14 +268,23 @@ export function buildEmail(d, ref) {
     L.push(`Qué hizo el otro vehículo o qué provocó el hecho: ${d.otro_vehiculo}`);
     L.push(`Parte del vehículo donde fue el impacto: ${d.impacto}`);
   }
+  if (d.tipo === "cristales") {
+    L.push(`Qué se rompió o robaron: ${(d.rotura || []).map((k) => ROTURAS[k]).join(", ")}`);
+    if ((d.rotura || []).includes("rueda")) L.push(`Fotos de la denuncia policial: ${d.denunciaPolicial.length} adjunta(s)`);
+  }
   L.push(`Relato de los hechos: ${d.relato}`);
-  sec("LESIONADOS, POLICÍA Y TESTIGOS");
-  L.push(`¿Hubo personas lesionadas?: ${siNo(d.lesionados)}`);
-  if (d.lesionados === "si") L.push(`Detalle de lesionados: ${d.lesionados_detalle}`);
+  const conLesionados = !SIN_LESIONADOS_NI_TESTIGOS.includes(d.tipo);
+  sec(conLesionados ? "LESIONADOS, POLICÍA Y TESTIGOS" : "DENUNCIA POLICIAL");
+  if (conLesionados) {
+    L.push(`¿Hubo personas lesionadas?: ${siNo(d.lesionados)}`);
+    if (d.lesionados === "si") L.push(`Detalle de lesionados: ${d.lesionados_detalle}`);
+  }
   L.push(`¿Intervino la policía o hay denuncia policial?: ${siNo(d.policia)}`);
   if (d.policia === "si") L.push(`Comisaría y número de denuncia: ${opt(d.policia_detalle)}`);
-  L.push(`¿Hubo testigos?: ${siNo(d.testigos)}`);
-  if (d.testigos === "si") L.push(`Testigos: ${d.testigos_detalle}`);
+  if (conLesionados) {
+    L.push(`¿Hubo testigos?: ${siNo(d.testigos)}`);
+    if (d.testigos === "si") L.push(`Testigos: ${d.testigos_detalle}`);
+  }
   if (conConductor) {
     sec("DATOS DEL CONDUCTOR");
     L.push(`¿El asegurado conducía el vehículo?: ${siNo(d.asegurado_conducia)}`);
@@ -352,7 +389,7 @@ async function logToSheets(d, ref, env, fetchImpl) {
     fecha_hecho: dmy(d.fecha),
     hora: d.hora,
     direccion: d.direccion,
-    lesionados: siNo(d.lesionados),
+    lesionados: SIN_LESIONADOS_NI_TESTIGOS.includes(d.tipo) ? "No aplica" : siNo(d.lesionados),
     policia: siNo(d.policia),
     terceros: d.terceros.length,
     plazo_vence: dmy(plusDays(d.fecha, 3)),
@@ -374,6 +411,7 @@ async function logToSheets(d, ref, env, fetchImpl) {
         row.patente ? `Patente: ${row.patente}` : "",
         `Fecha y hora del hecho: ${row.fecha_hecho} ${row.hora || ""}`.trim(),
         `Lugar: ${row.direccion}`,
+        d.rotura && d.rotura.length ? `Qué se rompió o robaron: ${d.rotura.map((k) => ROTURAS[k]).join(", ")}` : "",
         `Lesionados: ${row.lesionados} · Policía: ${row.policia} · Terceros: ${row.terceros}`,
         `Plazo de denuncia vence: ${row.plazo_vence}`,
       ].filter(Boolean).join("\n"),

@@ -66,6 +66,9 @@
   }
   function clearStatus() { statusBox.className = "form-status"; statusBox.innerHTML = ""; }
   function formatSize(b) { return (b / 1024 / 1024).toFixed(1).replace(".", ",") + " MB"; }
+  function checkedValues(name) {
+    return Array.prototype.map.call(form.querySelectorAll("input[name='" + name + "']:checked"), function (c) { return c.value; });
+  }
   function radioValue(name) {
     var r = form.querySelector("input[name='" + name + "']:checked");
     return r ? r.value : "";
@@ -79,7 +82,11 @@
   function sync() {
     var tipo = radioValue("tipo");
     form.querySelectorAll("[data-when]").forEach(function (el) {
-      el.hidden = !tipo || el.getAttribute("data-when").split(" ").indexOf(tipo) === -1;
+      el.hidden = !tipo ? !el.hasAttribute("data-when-empty") : el.getAttribute("data-when").split(" ").indexOf(tipo) === -1;
+    });
+    form.querySelectorAll("[data-check-show]").forEach(function (el) {
+      var parts = el.getAttribute("data-check-show").split(":");
+      el.hidden = checkedValues(parts[0]).indexOf(parts[1]) === -1;
     });
     form.querySelectorAll("[data-show]").forEach(function (el) {
       var parts = el.getAttribute("data-show").split(":");
@@ -255,6 +262,7 @@
     refresh();
   }
   initPicker($("d-fotos-danios").closest(".photo-picker"));
+  initPicker($("d-denuncia-pol").closest(".photo-picker"));
 
   /* ---------- Terceros ---------- */
   function buildField(slot) {
@@ -330,6 +338,10 @@
     Array.prototype.forEach.call(form.elements, function (el) {
       if (!el.name || el.type === "file" || el.name === "sitio_web") return;
       if (el.type === "radio") { if (el.checked) fields[el.name] = el.value; }
+      else if (el.type === "checkbox" && el.closest("[data-multi]")) {
+        fields[el.name] = fields[el.name] || [];
+        if (el.checked) fields[el.name].push(el.value);
+      }
       else if (el.type === "checkbox") fields[el.name] = el.checked;
       else fields[el.name] = el.value;
     });
@@ -356,14 +368,14 @@
     var d;
     try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { d = null; }
     if (!d || d.v !== 2 || Date.now() - d.t > DRAFT_DAYS * 864e5) { clearDraft(); return; }
-    var hasContent = Object.keys(d.fields).some(function (k) { return d.fields[k] && k !== "consentimiento"; });
+    var hasContent = Object.keys(d.fields).some(function (k) { var v = d.fields[k]; return (Array.isArray(v) ? v.length : v) && k !== "consentimiento"; });
     if (!hasContent) return;
     restoring = true;
     Object.keys(d.fields).forEach(function (name) {
       var el = form.elements[name];
       if (!el) return;
       var v = d.fields[name];
-      if (el.length && !el.tagName) Array.prototype.forEach.call(el, function (r) { r.checked = r.value === v; });
+      if (el.length && !el.tagName) Array.prototype.forEach.call(el, function (r) { r.checked = Array.isArray(v) ? v.indexOf(r.value) > -1 : r.value === v; });
       else if (el.type === "checkbox") el.checked = !!v;
       else el.value = v;
     });
@@ -387,10 +399,12 @@
     clearDraft();
     form.reset();
     tercerosList.innerHTML = "";
-    var pk = $("d-fotos-danios").closest(".photo-picker");
-    pk._items = [];
-    pk.querySelector(".picker-list").innerHTML = "";
-    pk.querySelector(".picker-add").hidden = false;
+    [$("d-fotos-danios"), $("d-denuncia-pol")].forEach(function (inp) {
+      var pk = inp.closest(".photo-picker");
+      pk._items = [];
+      pk.querySelector(".picker-list").innerHTML = "";
+      pk.querySelector(".picker-add").hidden = false;
+    });
     Object.keys(carnet).forEach(function (k) { delete carnet[k]; });
     form.querySelectorAll(".file-preview").forEach(function (p) { p.hidden = true; });
     form.querySelectorAll(".file-empty").forEach(function (p) { p.hidden = false; });
@@ -430,6 +444,7 @@
     form.querySelectorAll("fieldset.choice").forEach(function (fs) {
       var any = fs.querySelector("input");
       if (isHidden(fs)) return setError(any, "");
+      if (fs.hasAttribute("data-multi")) return fail(any, checkedValues(fs.getAttribute("data-multi")).length ? "" : "Marcá al menos una opción.");
       fail(any, radioValue(fs.getAttribute("data-choice")) ? "" : "Elegí una opción.");
     });
     form.querySelectorAll("input[name], select[name], textarea[name]").forEach(function (el) {
@@ -459,6 +474,11 @@
         if (!carnet[n]) fail(el, current || ("Subí la foto del " + (n === "carnet_frente" ? "frente" : "dorso") + " del carnet."));
       });
     }
+    var polBox = $("d-denuncia-pol").closest(".photo-picker");
+    if (!isHidden(polBox) && !polBox._items.length) {
+      var polErr = polBox.querySelector(".field-error").textContent;
+      fail($("d-denuncia-pol"), polErr || "Para el robo de rueda subí la foto de la denuncia policial.");
+    }
     if (totalBytes() > MAX_TOTAL_BYTES) {
       fail($("d-fotos-danios"), "Entre todas, las fotos superan el tamaño que podemos enviar (" + formatSize(totalBytes()) + " de " + formatSize(MAX_TOTAL_BYTES) + "). Quitá alguna foto de daños o de los papeles del tercero.");
     }
@@ -474,7 +494,12 @@
   });
   form.addEventListener("change", function (e) {
     var t = e.target;
-    if (t.type === "radio") { sync(); setError(t, ""); }
+    if (t.name === "rotura" && t.value === "rueda" && t.checked) {
+      // Si le robaron una rueda ya hay denuncia policial: se marca «Sí» para que cargue los datos.
+      var polSi = form.querySelector("input[name='policia'][value='si']");
+      if (polSi && !radioValue("policia")) polSi.checked = true;
+    }
+    if (t.type === "radio" || (t.type === "checkbox" && t.closest("[data-multi]"))) { sync(); setError(t, ""); }
     if (t.type !== "file") saveDraft();
   });
 
@@ -509,6 +534,10 @@
     $("d-fotos-danios").closest(".photo-picker")._items.forEach(function (it, j) {
       fd.append("foto_danio", it.blob, "danio-" + (j + 1) + "." + ext(it));
     });
+    var pol = $("d-denuncia-pol").closest(".photo-picker");
+    if (!isHidden(pol)) pol._items.forEach(function (it, j) {
+      fd.append("denuncia_policial", it.blob, "denuncia-" + (j + 1) + "." + ext(it));
+    });
     return fd;
   }
   function setSending(on) {
@@ -526,6 +555,7 @@
         el = item && (item.querySelector("input[data-key='" + m[2] + "'], textarea[data-key='" + m[2] + "']") || item.querySelector(".photo-picker input"));
       }
       if (name === "foto_danio") el = $("d-fotos-danios");
+      if (name === "denuncia_policial") el = $("d-denuncia-pol");
       if (el && el.length && !el.tagName) el = el[0];
       if (el) { setError(el, errors[name]); if (!first) first = el; }
     });

@@ -94,7 +94,7 @@
             <legend class="form-section-title"><span class="form-section-num" aria-hidden="true"></span>Tipo de siniestro</legend>
             <fieldset class="choice" data-choice="tipo">
               <legend>¿Qué pasó? <span class="req" aria-hidden="true">*</span></legend>
-              <div class="choice-options choice-options--grid"><label class="choice-option choice-option--card"><input type="radio" name="tipo" value="choque" required><span>Choque o accidente de tránsito</span></label><label class="choice-option choice-option--card"><input type="radio" name="tipo" value="robo"><span>Robo o hurto</span></label><label class="choice-option choice-option--card"><input type="radio" name="tipo" value="incendio"><span>Incendio</span></label><label class="choice-option choice-option--card"><input type="radio" name="tipo" value="granizo"><span>Granizo o fenómeno climático</span></label><label class="choice-option choice-option--card"><input type="radio" name="tipo" value="cristales"><span>Rotura de cristales o cerraduras</span></label><label class="choice-option choice-option--card"><input type="radio" name="tipo" value="otro"><span>Otro</span></label></div>
+              <div class="choice-options choice-options--grid"><label class="choice-option choice-option--card"><input type="radio" name="tipo" value="choque" required><span>Choque o accidente de tránsito</span></label><label class="choice-option choice-option--card"><input type="radio" name="tipo" value="robo"><span>Robo o hurto</span></label><label class="choice-option choice-option--card"><input type="radio" name="tipo" value="incendio"><span>Incendio</span></label><label class="choice-option choice-option--card"><input type="radio" name="tipo" value="granizo"><span>Granizo o fenómeno climático</span></label><label class="choice-option choice-option--card"><input type="radio" name="tipo" value="cristales"><span>Rotura de cristales, cerraduras o robo de rueda</span></label><label class="choice-option choice-option--card"><input type="radio" name="tipo" value="otro"><span>Otro</span></label></div>
               <span class="field-error" aria-live="polite"></span>
             </fieldset>
             <p class="form-hint">¿Es un siniestro de hogar o comercio? Escribinos por <a href="https://wa.me/5493515161257?text=Hola%20Juan%20Manuel%2C%20tuve%20un%20siniestro%20y%20necesito%20asesoramiento." target="_blank" rel="noopener">WhatsApp</a> y te guiamos.</p>
@@ -168,6 +168,22 @@
                   <span class="field-error" aria-live="polite"></span>
                 </div>
               </div>
+              <div class="field--full guided" data-when="cristales">
+                <fieldset class="choice choice--multi" data-multi="rotura">
+                  <legend>¿Qué se rompió o qué te robaron? <span class="req" aria-hidden="true">*</span> <span class="choice-sub">Podés marcar más de una opción.</span></legend>
+                  <div class="choice-options"><label class="choice-option"><input type="checkbox" name="rotura" value="parabrisas"><span>Parabrisas</span></label><label class="choice-option"><input type="checkbox" name="rotura" value="luneta"><span>Luneta</span></label><label class="choice-option"><input type="checkbox" name="rotura" value="lateral"><span>Cristal lateral</span></label><label class="choice-option"><input type="checkbox" name="rotura" value="techo"><span>Techo solar</span></label><label class="choice-option"><input type="checkbox" name="rotura" value="cerradura"><span>Cerradura</span></label><label class="choice-option"><input type="checkbox" name="rotura" value="rueda"><span>Robo de rueda</span></label><label class="choice-option"><input type="checkbox" name="rotura" value="otro"><span>Otro</span></label></div>
+                  <span class="field-error" aria-live="polite"></span>
+                </fieldset>
+                <div class="field field--full photo-picker" data-picker="denuncia_policial" data-max="3" data-check-show="rotura:rueda" hidden>
+                  <span class="file-label" id="d-denuncia-pol-lbl">Foto de la denuncia policial <span class="req" aria-hidden="true">*</span></span>
+                  <p class="picker-hint">Para el robo de rueda la compañía pide la denuncia policial. Sacale una foto a cada hoja (hasta 3) y que se lean bien la fecha, la comisaría y el número de denuncia.</p>
+                  <ul class="picker-list" role="list"></ul>
+                  <label class="btn btn-outline btn-sm picker-add" for="d-denuncia-pol"><svg class="icon" aria-hidden="true" focusable="false" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg><span>Agregar foto de la denuncia</span>
+                    <input id="d-denuncia-pol" type="file" accept="image/*,.heic,.heif" multiple class="visually-hidden" aria-describedby="d-denuncia-pol-lbl">
+                  </label>
+                  <span class="field-error" aria-live="polite"></span>
+                </div>
+              </div>
                 <div class="field field--full">
                   <label for="d-relato">Relato detallado de los hechos <span class="req" aria-hidden="true">*</span></label>
                   <textarea id="d-relato" name="relato" required placeholder="Contá con tus palabras cómo ocurrió y cualquier detalle que te parezca importante." rows="6" maxlength="5000"></textarea>
@@ -177,7 +193,8 @@
           </fieldset>
 
           <fieldset class="form-section" data-section="circunstancias">
-            <legend class="form-section-title"><span class="form-section-num" aria-hidden="true"></span>Lesionados, policía y testigos</legend>
+            <legend class="form-section-title"><span class="form-section-num" aria-hidden="true"></span><span data-when="choque robo incendio granizo otro" data-when-empty>Lesionados, policía y testigos</span><span data-when="cristales">Denuncia policial</span></legend>
+            <div data-when="choque robo incendio granizo otro" data-when-empty>
             <fieldset class="choice " data-choice="lesionados" >
               <legend>¿Hubo personas lesionadas? <span class="req" aria-hidden="true">*</span></legend>
               <div class="choice-options"><label class="choice-option"><input type="radio" name="lesionados" value="si" required><span>Sí</span></label><label class="choice-option"><input type="radio" name="lesionados" value="no"><span>No</span></label></div>
@@ -191,6 +208,7 @@
                   <span class="field-error" aria-live="polite"></span>
                 </div>
               </div>
+            </div>
             </div>
             <fieldset class="choice " data-choice="policia" >
               <legend>¿Intervino la policía o hiciste denuncia policial? <span class="req" aria-hidden="true">*</span></legend>
@@ -206,6 +224,7 @@
                 </div>
               </div>
             </div>
+            <div data-when="choque robo incendio granizo otro" data-when-empty>
             <fieldset class="choice " data-choice="testigos" >
               <legend>¿Hubo testigos? <span class="req" aria-hidden="true">*</span></legend>
               <div class="choice-options"><label class="choice-option"><input type="radio" name="testigos" value="si" required><span>Sí</span></label><label class="choice-option"><input type="radio" name="testigos" value="no"><span>No</span></label></div>
@@ -219,6 +238,7 @@
                   <span class="field-error" aria-live="polite"></span>
                 </div>
               </div>
+            </div>
             </div>
           </fieldset>
 

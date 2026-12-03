@@ -1244,3 +1244,35 @@ a.channel-card:hover {
     min-width: 84px;
   }
 }
+
+/* Denuncia: preguntas de opción múltiple (p. ej. «¿Qué se rompió o qué te
+   robaron?» en cristales, cerraduras o robo de rueda). */
+.choice legend .choice-sub {
+  display: block;
+  margin-top: 0.2rem;
+  font-weight: 400;
+  color: var(--c-muted);
+}
+
+.choice--multi .choice-option span {
+  min-width: 0;
+}
+
+@media (max-width: 560px) {
+  .choice--multi .choice-option {
+    flex: 1 1 calc(50% - 0.3rem);
+  }
+  .choice--multi .choice-option span {
+    width: 100%;
+    min-height: 44px;
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+    font-size: var(--fs-sm);
+    text-align: center;
+    border-radius: 12px;
+  }
+}
+
+.photo-picker[data-picker="denuncia_policial"] {
+  margin-top: 0.4rem;
+}
