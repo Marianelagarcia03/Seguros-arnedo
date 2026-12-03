@@ -184,6 +184,23 @@
                   <span class="field-error" aria-live="polite"></span>
                 </div>
               </div>
+              <div class="field--full guided" data-when="granizo">
+                <fieldset class="choice" data-choice="fenomeno">
+                  <legend>¿Qué fenómeno fue? <span class="req" aria-hidden="true">*</span></legend>
+                  <div class="choice-options"><label class="choice-option"><input type="radio" name="fenomeno" value="granizo" required><span>Granizo</span></label><label class="choice-option"><input type="radio" name="fenomeno" value="tormenta"><span>Viento o caída de árbol u objeto</span></label><label class="choice-option"><input type="radio" name="fenomeno" value="inundacion"><span>Inundación</span></label><label class="choice-option"><input type="radio" name="fenomeno" value="otro"><span>Otro</span></label></div>
+                  <span class="field-error" aria-live="polite"></span>
+                </fieldset>
+                <fieldset class="choice" data-choice="ubicacion_vehiculo">
+                  <legend>¿Dónde estaba el vehículo? <span class="req" aria-hidden="true">*</span></legend>
+                  <div class="choice-options"><label class="choice-option"><input type="radio" name="ubicacion_vehiculo" value="calle" required><span>Estacionado en la calle</span></label><label class="choice-option"><input type="radio" name="ubicacion_vehiculo" value="cochera"><span>En cochera o garaje</span></label><label class="choice-option"><input type="radio" name="ubicacion_vehiculo" value="circulando"><span>Circulando</span></label></div>
+                  <span class="field-error" aria-live="polite"></span>
+                </fieldset>
+                <fieldset class="choice choice--multi" data-multi="partes" data-optional>
+                  <legend>¿Qué partes se dañaron? <span class="choice-sub">Podés marcar más de una opción.</span></legend>
+                  <div class="choice-options"><label class="choice-option"><input type="checkbox" name="partes" value="techo"><span>Techo</span></label><label class="choice-option"><input type="checkbox" name="partes" value="capot"><span>Capot</span></label><label class="choice-option"><input type="checkbox" name="partes" value="baul"><span>Baúl o portón</span></label><label class="choice-option"><input type="checkbox" name="partes" value="laterales"><span>Laterales o puertas</span></label><label class="choice-option"><input type="checkbox" name="partes" value="cristales"><span>Cristales</span></label><label class="choice-option"><input type="checkbox" name="partes" value="opticas"><span>Ópticas o espejos</span></label><label class="choice-option"><input type="checkbox" name="partes" value="interior"><span>Interior (entró agua)</span></label></div>
+                  <span class="field-error" aria-live="polite"></span>
+                </fieldset>
+              </div>
                 <div class="field field--full">
                   <label for="d-relato">Relato detallado de los hechos <span class="req" aria-hidden="true">*</span></label>
                   <textarea id="d-relato" name="relato" required placeholder="Contá con tus palabras cómo ocurrió y cualquier detalle que te parezca importante." rows="6" maxlength="5000"></textarea>
@@ -193,8 +210,8 @@
           </fieldset>
 
           <fieldset class="form-section" data-section="circunstancias">
-            <legend class="form-section-title"><span class="form-section-num" aria-hidden="true"></span><span data-when="choque robo incendio granizo otro" data-when-empty>Lesionados, policía y testigos</span><span data-when="cristales">Denuncia policial</span></legend>
-            <div data-when="choque robo incendio granizo otro" data-when-empty>
+            <legend class="form-section-title"><span class="form-section-num" aria-hidden="true"></span><span data-when="choque robo incendio otro" data-when-empty>Lesionados, policía y testigos</span><span data-when="cristales granizo">Denuncia policial</span></legend>
+            <div data-when="choque robo incendio otro" data-when-empty>
             <fieldset class="choice " data-choice="lesionados" >
               <legend>¿Hubo personas lesionadas? <span class="req" aria-hidden="true">*</span></legend>
               <div class="choice-options"><label class="choice-option"><input type="radio" name="lesionados" value="si" required><span>Sí</span></label><label class="choice-option"><input type="radio" name="lesionados" value="no"><span>No</span></label></div>
@@ -210,21 +227,22 @@
               </div>
             </div>
             </div>
-            <fieldset class="choice " data-choice="policia" >
+            <p class="form-aviso" data-check-show="rotura:rueda" hidden><svg class="icon" aria-hidden="true" focusable="false" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg><span>En el caso del robo de rueda, <strong>hace falta obligatoriamente la denuncia policial</strong>. Subí la foto en el punto 3, en «Foto de la denuncia policial».</span></p>
+            <fieldset class="choice " data-choice="policia" data-check-hide="rotura:rueda">
               <legend>¿Intervino la policía o hiciste denuncia policial? <span class="req" aria-hidden="true">*</span></legend>
               <div class="choice-options"><label class="choice-option"><input type="radio" name="policia" value="si" required><span>Sí</span></label><label class="choice-option"><input type="radio" name="policia" value="no"><span>No</span></label></div>
               <span class="field-error" aria-live="polite"></span>
             </fieldset>
-            <div class="reveal-block" data-show="policia">
+            <div class="reveal-block" data-show="policia" data-show-unless="rotura:rueda">
               <div class="form-grid">
-                <div class="field field--full">
+                <div class="field field--full" data-check-hide="rotura:rueda">
                   <label for="d-policia-det">Comisaría y número de denuncia <span class="opt">(opcional)</span></label>
                   <textarea id="d-policia-det" name="policia_detalle" placeholder="Ej.: Comisaría 3ra, denuncia N° 12345" rows="2" maxlength="600"></textarea>
                   <span class="field-error" aria-live="polite"></span>
                 </div>
               </div>
             </div>
-            <div data-when="choque robo incendio granizo otro" data-when-empty>
+            <div data-when="choque robo incendio otro" data-when-empty>
             <fieldset class="choice " data-choice="testigos" >
               <legend>¿Hubo testigos? <span class="req" aria-hidden="true">*</span></legend>
               <div class="choice-options"><label class="choice-option"><input type="radio" name="testigos" value="si" required><span>Sí</span></label><label class="choice-option"><input type="radio" name="testigos" value="no"><span>No</span></label></div>
@@ -295,8 +313,9 @@
                   <span class="field-error" aria-live="polite"></span>
                 </div>
               <div class="field field--full photo-picker" data-picker="foto_danio" data-max="4">
-                <span class="file-label" id="d-fotos-danios-lbl">Fotos de los daños y del lugar <span class="opt">(opcional)</span></span>
-                <p class="picker-hint">Hasta 4 fotos: los daños, los vehículos en la posición en que quedaron y el lugar.</p>
+                <span class="file-label" id="d-fotos-danios-lbl">Fotos de los daños y del lugar <span class="opt" data-when="choque robo incendio cristales otro" data-when-empty>(opcional)</span><span class="req" aria-hidden="true" data-when="granizo">*</span></span>
+                <p class="picker-hint" data-when="choque robo incendio cristales otro" data-when-empty>Hasta 4 fotos: los daños, los vehículos en la posición en que quedaron y el lugar.</p>
+                <p class="picker-hint" data-when="granizo">Subí al menos 1 foto (hasta 4): una general del vehículo donde se vea la patente y otras de cerca de cada daño.</p>
                 <ul class="picker-list" role="list"></ul>
                 <label class="btn btn-outline btn-sm picker-add" for="d-fotos-danios"><svg class="icon" aria-hidden="true" focusable="false" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"></path><circle cx="12" cy="13" r="3"></circle></svg><span>Agregar fotos</span>
                   <input id="d-fotos-danios" type="file" accept="image/*,.heic,.heif" multiple class="visually-hidden" aria-describedby="d-fotos-danios-lbl">

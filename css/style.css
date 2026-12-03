@@ -5034,15 +5034,18 @@ a.channel-card:hover {
   color: var(--c-muted);
 }
 
-.choice--multi .choice-option span {
+.choice--multi .choice-option span,
+.guided .choice .choice-option span {
   min-width: 0;
 }
 
 @media (max-width: 560px) {
-  .choice--multi .choice-option {
+  .choice--multi .choice-option,
+  .guided .choice .choice-option {
     flex: 1 1 calc(50% - 0.3rem);
   }
-  .choice--multi .choice-option span {
+  .choice--multi .choice-option span,
+  .guided .choice .choice-option span {
     width: 100%;
     min-height: 44px;
     padding-left: 0.6rem;
@@ -5055,4 +5058,28 @@ a.channel-card:hover {
 
 .photo-picker[data-picker="denuncia_policial"] {
   margin-top: 0.4rem;
+}
+
+/* Denuncia: aviso destacado dentro de una sección (p. ej. denuncia policial
+   obligatoria por robo de rueda). */
+.form-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 0.9rem;
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  color: var(--c-petrol);
+  background: rgba(36, 155, 145, 0.12);
+  border: 1px solid rgba(36, 155, 145, 0.45);
+  border-radius: 10px;
+}
+
+.form-aviso .icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  margin-top: 0.1em;
+  color: var(--c-aqua);
 }

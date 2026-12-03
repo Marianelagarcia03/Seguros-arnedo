@@ -84,6 +84,10 @@
     form.querySelectorAll("[data-when]").forEach(function (el) {
       el.hidden = !tipo ? !el.hasAttribute("data-when-empty") : el.getAttribute("data-when").split(" ").indexOf(tipo) === -1;
     });
+    form.querySelectorAll("[data-check-hide]").forEach(function (el) {
+      var parts = el.getAttribute("data-check-hide").split(":");
+      el.hidden = checkedValues(parts[0]).indexOf(parts[1]) > -1;
+    });
     form.querySelectorAll("[data-check-show]").forEach(function (el) {
       var parts = el.getAttribute("data-check-show").split(":");
       el.hidden = checkedValues(parts[0]).indexOf(parts[1]) === -1;
@@ -91,6 +95,8 @@
     form.querySelectorAll("[data-show]").forEach(function (el) {
       var parts = el.getAttribute("data-show").split(":");
       el.hidden = radioValue(parts[0]) !== (parts[1] || "si");
+      var unless = el.getAttribute("data-show-unless");
+      if (unless && checkedValues(unless.split(":")[0]).indexOf(unless.split(":")[1]) > -1) el.hidden = true;
     });
     if (radioValue("hubo_terceros") === "si" && !tercerosList.children.length && !restoring) addTercero(false);
   }
@@ -444,7 +450,7 @@
     form.querySelectorAll("fieldset.choice").forEach(function (fs) {
       var any = fs.querySelector("input");
       if (isHidden(fs)) return setError(any, "");
-      if (fs.hasAttribute("data-multi")) return fail(any, checkedValues(fs.getAttribute("data-multi")).length ? "" : "Marcá al menos una opción.");
+      if (fs.hasAttribute("data-multi")) return fail(any, (fs.hasAttribute("data-optional") || checkedValues(fs.getAttribute("data-multi")).length) ? "" : "Marcá al menos una opción.");
       fail(any, radioValue(fs.getAttribute("data-choice")) ? "" : "Elegí una opción.");
     });
     form.querySelectorAll("input[name], select[name], textarea[name]").forEach(function (el) {
@@ -474,6 +480,11 @@
         if (!carnet[n]) fail(el, current || ("Subí la foto del " + (n === "carnet_frente" ? "frente" : "dorso") + " del carnet."));
       });
     }
+    var daniosBox = $("d-fotos-danios").closest(".photo-picker");
+    if (radioValue("tipo") === "granizo" && !daniosBox._items.length) {
+      var dErr = daniosBox.querySelector(".field-error").textContent;
+      fail($("d-fotos-danios"), dErr || "Subí al menos una foto de los daños.");
+    }
     var polBox = $("d-denuncia-pol").closest(".photo-picker");
     if (!isHidden(polBox) && !polBox._items.length) {
       var polErr = polBox.querySelector(".field-error").textContent;
@@ -494,11 +505,6 @@
   });
   form.addEventListener("change", function (e) {
     var t = e.target;
-    if (t.name === "rotura" && t.value === "rueda" && t.checked) {
-      // Si le robaron una rueda ya hay denuncia policial: se marca «Sí» para que cargue los datos.
-      var polSi = form.querySelector("input[name='policia'][value='si']");
-      if (polSi && !radioValue("policia")) polSi.checked = true;
-    }
     if (t.type === "radio" || (t.type === "checkbox" && t.closest("[data-multi]"))) { sync(); setError(t, ""); }
     if (t.type !== "file") saveDraft();
   });

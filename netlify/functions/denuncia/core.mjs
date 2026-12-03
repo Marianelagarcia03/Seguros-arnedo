@@ -27,7 +27,27 @@ export const TIPOS = {
   otro: "Otro",
 };
 const CON_CONDUCTOR = ["choque", "otro"]; // conductor, terceros y carnet
-const SIN_LESIONADOS_NI_TESTIGOS = ["cristales"];
+const SIN_LESIONADOS_NI_TESTIGOS = ["cristales", "granizo"];
+export const FENOMENOS = {
+  granizo: "Granizo",
+  tormenta: "Tormenta o viento (caída de árbol, rama u objeto)",
+  inundacion: "Inundación o anegamiento",
+  otro: "Otro",
+};
+export const UBICACIONES = {
+  calle: "Estacionado en la calle",
+  cochera: "En cochera o garaje",
+  circulando: "Circulando",
+};
+export const PARTES = {
+  techo: "Techo",
+  capot: "Capot",
+  baul: "Baúl o portón",
+  laterales: "Laterales o puertas",
+  cristales: "Cristales",
+  opticas: "Ópticas o espejos",
+  interior: "Interior (entró agua)",
+};
 export const ROTURAS = {
   parabrisas: "Parabrisas",
   luneta: "Luneta (vidrio trasero)",
@@ -161,6 +181,16 @@ export async function parseAndValidate(fd) {
       if (!data.denunciaPolicial.length && !errors.denuncia_policial) errors.denuncia_policial = "Para el robo de rueda subí la foto de la denuncia policial.";
     }
   }
+  data.partes = [];
+  if (data.tipo === "granizo") {
+    data.fenomeno = str(fd, "fenomeno");
+    if (!FENOMENOS[data.fenomeno]) errors.fenomeno = "Elegí una opción.";
+    data.ubicacion_vehiculo = str(fd, "ubicacion_vehiculo");
+    if (!UBICACIONES[data.ubicacion_vehiculo]) errors.ubicacion_vehiculo = "Elegí una opción.";
+    const vals = fd.getAll("partes").filter((v) => typeof v === "string");
+    data.partes = Object.keys(PARTES).filter((k) => vals.includes(k));
+    if (data.partes.length !== new Set(vals).size) errors.partes = "Revisá las partes dañadas.";
+  }
   need("relato", null, 5000);
 
   const conLesionados = !SIN_LESIONADOS_NI_TESTIGOS.includes(data.tipo);
@@ -168,8 +198,12 @@ export async function parseAndValidate(fd) {
     choice("lesionados");
     if (data.lesionados === "si") need("lesionados_detalle", null, 1500);
   }
-  choice("policia");
-  if (data.policia === "si") need("policia_detalle", null, 600, true);
+  // En el robo de rueda la denuncia policial es obligatoria (se sube la foto):
+  // no se pregunta por la policía y se registra como «Sí».
+  const conRueda = (data.rotura || []).includes("rueda");
+  if (conRueda) { data.policia = "si"; data.policia_detalle = ""; }
+  else choice("policia");
+  if (data.policia === "si" && !conRueda) need("policia_detalle", null, 600, true);
   if (conLesionados) {
     choice("testigos");
     if (data.testigos === "si") need("testigos_detalle", null, 800);
@@ -183,6 +217,7 @@ export async function parseAndValidate(fd) {
   need("patente", "plate", 10);
   need("danios", null, 3000);
   data.fotosDanios = await readImages(fd, "foto_danio", { max: LIMITS.danios, limit: LIMITS.extra }, errors);
+  if (data.tipo === "granizo" && !data.fotosDanios.length && !errors.foto_danio) errors.foto_danio = "Subí al menos una foto de los daños.";
 
   data.terceros = [];
   if (conConductor) {
@@ -272,6 +307,11 @@ export function buildEmail(d, ref) {
     L.push(`Qué se rompió o robaron: ${(d.rotura || []).map((k) => ROTURAS[k]).join(", ")}`);
     if ((d.rotura || []).includes("rueda")) L.push(`Fotos de la denuncia policial: ${d.denunciaPolicial.length} adjunta(s)`);
   }
+  if (d.tipo === "granizo") {
+    L.push(`Fenómeno: ${FENOMENOS[d.fenomeno]}`);
+    L.push(`Dónde estaba el vehículo: ${UBICACIONES[d.ubicacion_vehiculo]}`);
+    L.push(`Partes dañadas: ${(d.partes || []).length ? d.partes.map((k) => PARTES[k]).join(", ") : "No informadas"}`);
+  }
   L.push(`Relato de los hechos: ${d.relato}`);
   const conLesionados = !SIN_LESIONADOS_NI_TESTIGOS.includes(d.tipo);
   sec(conLesionados ? "LESIONADOS, POLICÍA Y TESTIGOS" : "DENUNCIA POLICIAL");
@@ -280,7 +320,8 @@ export function buildEmail(d, ref) {
     if (d.lesionados === "si") L.push(`Detalle de lesionados: ${d.lesionados_detalle}`);
   }
   L.push(`¿Intervino la policía o hay denuncia policial?: ${siNo(d.policia)}`);
-  if (d.policia === "si") L.push(`Comisaría y número de denuncia: ${opt(d.policia_detalle)}`);
+  if (d.policia === "si" && !(d.rotura || []).includes("rueda")) L.push(`Comisaría y número de denuncia: ${opt(d.policia_detalle)}`);
+  if ((d.rotura || []).includes("rueda")) L.push("Denuncia policial: obligatoria por robo de rueda (foto adjunta).");
   if (conLesionados) {
     L.push(`¿Hubo testigos?: ${siNo(d.testigos)}`);
     if (d.testigos === "si") L.push(`Testigos: ${d.testigos_detalle}`);
@@ -412,6 +453,7 @@ async function logToSheets(d, ref, env, fetchImpl) {
         `Fecha y hora del hecho: ${row.fecha_hecho} ${row.hora || ""}`.trim(),
         `Lugar: ${row.direccion}`,
         d.rotura && d.rotura.length ? `Qué se rompió o robaron: ${d.rotura.map((k) => ROTURAS[k]).join(", ")}` : "",
+        d.tipo === "granizo" ? `Fenómeno: ${FENOMENOS[d.fenomeno]} · Vehículo: ${UBICACIONES[d.ubicacion_vehiculo]}` : "",
         `Lesionados: ${row.lesionados} · Policía: ${row.policia} · Terceros: ${row.terceros}`,
         `Plazo de denuncia vence: ${row.plazo_vence}`,
       ].filter(Boolean).join("\n"),
