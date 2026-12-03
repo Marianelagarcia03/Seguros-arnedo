@@ -4994,3 +4994,33 @@ a.channel-card:hover {
     border-radius: 10px;
   }
 }
+
+/* Denuncia, punto 4 (lesionados, policía y testigos): versión compacta
+   de las preguntas Sí/No para que la sección ocupe menos lugar. */
+[data-section="circunstancias"] .choice {
+  margin-bottom: 0.85rem;
+}
+
+[data-section="circunstancias"] .choice legend {
+  margin-bottom: 0.4rem;
+}
+
+[data-section="circunstancias"] .choice-options {
+  gap: 0.45rem;
+}
+
+[data-section="circunstancias"] .choice-option span {
+  min-width: 72px;
+  min-height: 40px;
+  padding: 0.35rem 1rem;
+  font-size: var(--fs-sm);
+}
+
+@media (max-width: 560px) {
+  [data-section="circunstancias"] .choice-option {
+    flex: 0 0 auto;
+  }
+  [data-section="circunstancias"] .choice-option span {
+    min-width: 84px;
+  }
+}
