@@ -1181,3 +1181,36 @@ a.channel-card:hover {
 .fx-body .field .check input[type="checkbox"] {
   accent-color: #2ba389;
 }
+
+/* Aviso al costado de una pregunta Sí/No (p. ej. «¿Hubo terceros involucrados?»
+   en la denuncia): invita a marcar «Sí» y completar los datos. */
+.choice legend .choice-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0 0.5rem;
+  padding: 0.3rem 0.7rem;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--c-petrol);
+  background: rgba(36, 155, 145, 0.12);
+  border: 1px solid rgba(36, 155, 145, 0.45);
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.choice legend .choice-tip .icon {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  color: var(--c-aqua);
+}
+
+@media (max-width: 560px) {
+  .choice legend .choice-tip {
+    display: flex;
+    margin-left: 0;
+    border-radius: 10px;
+  }
+}
