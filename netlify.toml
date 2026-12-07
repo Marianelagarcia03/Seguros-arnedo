@@ -9,6 +9,12 @@
   to = "/pages/cotizar.html"
   status = 301
 
+# Dirección corta para compartir: segurosarnedo.com/hogar (conserva las utm)
+[[redirects]]
+  from = "/hogar"
+  to = "/pages/seguro-de-hogar-cordoba.html"
+  status = 301
+
 # Dirección corta para compartir: segurosarnedo.com/productores
 [[redirects]]
   from = "/productores"
