@@ -9,6 +9,7 @@ import {
 import { normalizeForm, PLANTILLAS, ESTADOS, RAMOS, TIPOS, ILUSTRACIONES, mask } from "./esquema.mjs";
 import { indexEntry } from "./api-publica.mjs";
 import { handlePanel as handleProductores, respaldoProductores } from "../productores/panel.mjs";
+import { ESTADOS_CONSULTA, actualizarConsulta, borrarConsulta } from "../consultas.mjs";
 
 const ID_RE = /^[A-Za-z0-9_-]{8,40}$/;
 const newSlug = () => randomId(16); // 22 caracteres aleatorios: imposible de adivinar
@@ -86,7 +87,7 @@ export async function handle(req, env = process.env) {
 
   // ---------- Datos de referencia para el editor ----------
   if (parts[0] === "catalogo" && m === "GET") {
-    return json({ ok: true, ramos: RAMOS, estados: ESTADOS, tipos: TIPOS, ilustraciones: ILUSTRACIONES, plantillas: Object.keys(PLANTILLAS) });
+    return json({ ok: true, ramos: RAMOS, estados: ESTADOS, estadosConsulta: ESTADOS_CONSULTA, tipos: TIPOS, ilustraciones: ILUSTRACIONES, plantillas: Object.keys(PLANTILLAS) });
   }
 
   // ---------- Formularios ----------
@@ -153,6 +154,33 @@ export async function handle(req, env = process.env) {
       await store.setJSON("slugs/" + form.slug, { formId: form.id });
       await store.setJSON("forms/" + id, form);
       return json({ ok: true, formulario: form });
+    }
+    return json({ ok: false, error: "No encontrado." }, 404);
+  }
+
+  // ---------- Consultas de cotización de la web ----------
+  if (parts[0] === "consultas") {
+    const id = parts[1];
+    if (!id && m === "GET") {
+      const idx = (await getMany(store, await store.list("considx/"))).filter(Boolean)
+        .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+      return json({ ok: true, consultas: idx });
+    }
+    if (!ID_RE.test(id || "")) return json({ ok: false, error: "No encontrado." }, 404);
+    const c = await store.getJSON("cons/" + id);
+    if (!c) return json({ ok: false, error: "Esa consulta ya no existe." }, 404);
+    const accion = parts[2];
+    if (!accion && m === "GET") return json({ ok: true, consulta: c });
+    if (accion === "estado" && m === "POST") {
+      let b = {};
+      try { b = await req.json(); } catch {}
+      const r = await actualizarConsulta(store, c, b);
+      if (r.error) return json({ ok: false, error: r.error }, 400);
+      return json({ ok: true, consulta: r.consulta });
+    }
+    if (!accion && m === "DELETE") {
+      await borrarConsulta(store, id);
+      return json({ ok: true });
     }
     return json({ ok: false, error: "No encontrado." }, 404);
   }
@@ -242,7 +270,8 @@ export async function handle(req, env = process.env) {
     const forms = await listForms(store);
     const subs = (await getMany(store, await store.list("subs/"))).filter(Boolean).map(({ enc, ...s }) => s);
     const productores = await respaldoProductores(store);
-    const body = JSON.stringify({ generado: new Date().toISOString(), formularios: forms, respuestas: subs, productores }, null, 2);
+    const consultas = (await getMany(store, await store.list("cons/"))).filter(Boolean);
+    const body = JSON.stringify({ generado: new Date().toISOString(), formularios: forms, respuestas: subs, consultas, productores }, null, 2);
     return new Response(body, {
       status: 200,
       headers: {
