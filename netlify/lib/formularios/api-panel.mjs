@@ -10,6 +10,7 @@ import { normalizeForm, PLANTILLAS, ESTADOS, RAMOS, TIPOS, ILUSTRACIONES, mask }
 import { indexEntry } from "./api-publica.mjs";
 import { handlePanel as handleProductores, respaldoProductores } from "../productores/panel.mjs";
 import { ESTADOS_CONSULTA, actualizarConsulta, borrarConsulta } from "../consultas.mjs";
+import { ESTADOS_SINIESTRO, actualizarSiniestro, borrarSiniestro } from "../siniestros.mjs";
 
 const ID_RE = /^[A-Za-z0-9_-]{8,40}$/;
 const newSlug = () => randomId(16); // 22 caracteres aleatorios: imposible de adivinar
@@ -87,7 +88,7 @@ export async function handle(req, env = process.env) {
 
   // ---------- Datos de referencia para el editor ----------
   if (parts[0] === "catalogo" && m === "GET") {
-    return json({ ok: true, ramos: RAMOS, estados: ESTADOS, estadosConsulta: ESTADOS_CONSULTA, tipos: TIPOS, ilustraciones: ILUSTRACIONES, plantillas: Object.keys(PLANTILLAS) });
+    return json({ ok: true, ramos: RAMOS, estados: ESTADOS, estadosConsulta: ESTADOS_CONSULTA, estadosSiniestro: ESTADOS_SINIESTRO, tipos: TIPOS, ilustraciones: ILUSTRACIONES, plantillas: Object.keys(PLANTILLAS) });
   }
 
   // ---------- Formularios ----------
@@ -185,6 +186,49 @@ export async function handle(req, env = process.env) {
     return json({ ok: false, error: "No encontrado." }, 404);
   }
 
+  // ---------- Siniestros denunciados desde la web ----------
+  if (parts[0] === "siniestros") {
+    const id = parts[1];
+    if (!id && m === "GET") {
+      const idx = (await getMany(store, await store.list("sinidx/"))).filter(Boolean)
+        .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+      return json({ ok: true, siniestros: idx });
+    }
+    if (!ID_RE.test(id || "")) return json({ ok: false, error: "No encontrado." }, 404);
+    const sn = await store.getJSON("sin/" + id);
+    if (!sn) return json({ ok: false, error: "Ese siniestro ya no existe." }, 404);
+    const accion = parts[2];
+    if (!accion && m === "GET") return json({ ok: true, siniestro: sn });
+    if (!accion && m === "POST") {
+      let b = {};
+      try { b = await req.json(); } catch {}
+      const r = await actualizarSiniestro(store, sn, b);
+      if (r.error) return json({ ok: false, error: r.error }, 400);
+      return json({ ok: true, siniestro: r.siniestro });
+    }
+    if (accion === "archivo" && m === "GET") {
+      const f = (sn.files || []).find((x) => x.id === parts[3]);
+      const blob = f && (await store.getBytes(`sinfiles/${sn.id}/${f.id}`));
+      if (!blob) return json({ ok: false, error: "Archivo no encontrado." }, 404);
+      const inline = url.searchParams.get("ver") === "1";
+      return new Response(blob.data, {
+        status: 200,
+        headers: {
+          "content-type": f.type,
+          "content-disposition": `${inline ? "inline" : "attachment"}; filename="${safeName(f.name.replace(/\.[a-z]+$/, "")) || f.id}.${f.ext}"`,
+          "cache-control": "private, no-store",
+          "x-content-type-options": "nosniff",
+          "content-security-policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
+        },
+      });
+    }
+    if (!accion && m === "DELETE") {
+      await borrarSiniestro(store, id);
+      return json({ ok: true });
+    }
+    return json({ ok: false, error: "No encontrado." }, 404);
+  }
+
   // ---------- Respuestas ----------
   if (parts[0] === "respuestas") {
     const id = parts[1];
@@ -271,7 +315,8 @@ export async function handle(req, env = process.env) {
     const subs = (await getMany(store, await store.list("subs/"))).filter(Boolean).map(({ enc, ...s }) => s);
     const productores = await respaldoProductores(store);
     const consultas = (await getMany(store, await store.list("cons/"))).filter(Boolean);
-    const body = JSON.stringify({ generado: new Date().toISOString(), formularios: forms, respuestas: subs, consultas, productores }, null, 2);
+    const siniestros = (await getMany(store, await store.list("sin/"))).filter(Boolean);
+    const body = JSON.stringify({ generado: new Date().toISOString(), formularios: forms, respuestas: subs, consultas, siniestros, productores }, null, 2);
     return new Response(body, {
       status: 200,
       headers: {

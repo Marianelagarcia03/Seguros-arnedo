@@ -123,6 +123,7 @@
     if (parts[0] === "respuestas" && parts[1]) return viewRespuesta(parts[1]);
     if (parts[0] === "respuestas") return viewRespuestas(params);
     if (parts[0] === "formularios" && parts[1]) return viewEditor(parts[1]);
+    if (parts[0] === "siniestros" && window.JMASiniestros) { dirty = false; return window.JMASiniestros.route(parts.slice(1), params); }
     if (parts[0] === "consultas" && window.JMAConsultas) { dirty = false; return window.JMAConsultas.route(parts.slice(1), params); }
     if (parts[0] === "productores" && window.JMAProductores) { dirty = false; return window.JMAProductores.route(parts.slice(1), params); }
     return viewFormularios();
@@ -488,7 +489,8 @@
   function waNumber(tel) {
     var d = String(tel).replace(/\D/g, "").replace(/^0/, "");
     if (d.indexOf("54") === 0) return d;
-    d = d.replace(/^(\d{2,4})15/, "$1");
+    // Con el 15 son 12 dígitos (código de área + 15 + número); sin el 15, 10.
+    if (d.length === 12) d = d.replace(/^(\d{2,4})15/, "$1");
     return "549" + d;
   }
 
@@ -533,7 +535,7 @@
   }
 
   // Herramientas compartidas con otras secciones del panel (js/admin-productores.js).
-  window.JMAPanel = { app: app, api: api, esc: esc, fecha: fecha, toast: toast, modal: modal, copy: copy, setTop: setTop, waNumber: waNumber };
+  window.JMAPanel = { app: app, api: api, esc: esc, fecha: fecha, toast: toast, modal: modal, copy: copy, setTop: setTop, waNumber: waNumber, makeZip: makeZip };
 
   boot();
 })();
