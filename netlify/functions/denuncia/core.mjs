@@ -3,6 +3,8 @@
 // Sin dependencias externas (usa FormData, File y fetch nativos de Node 18+).
 
 import { enviarAPlanilla, formId } from "../../lib/planilla.mjs";
+import { getStore } from "../../lib/formularios/store.mjs";
+import { guardarSiniestro } from "../../lib/siniestros.mjs";
 
 export const LIMITS = {
   body: 4.5 * 1024 * 1024,   // margen bajo el límite de 6 MB de Netlify Functions
@@ -391,6 +393,31 @@ function buildClientCopy(d, ref, email) {
   return { subject: `Recibimos tu denuncia de siniestro ${ref}`, text };
 }
 
+/* ---------- Panel privado ---------- */
+async function guardarEnPanel(d, ref, email, env) {
+  const fotos = [];
+  const add = (f, name, grupo) => f && fotos.push({ ...f, name, grupo });
+  if (d.carnet) { add(d.carnet.frente, `Carnet-FRENTE-${d.patente}`, "Carnet de conducir"); add(d.carnet.dorso, `Carnet-DORSO-${d.patente}`, "Carnet de conducir"); }
+  d.fotosDanios.forEach((f, i) => add(f, `Danios-${i + 1}-${d.patente}`, "Daños y lugar"));
+  (d.denunciaPolicial || []).forEach((f, i) => add(f, `DenunciaPolicial-${i + 1}-${d.patente}`, "Denuncia policial"));
+  d.terceros.forEach((t, i) => (t.docs || []).forEach((f, j) => add(f, `Tercero${i + 1}-Papeles-${j + 1}`, `Papeles del tercero ${i + 1}`)));
+  const store = await getStore(env);
+  return guardarSiniestro(store, {
+    ref, tipo: d.tipo, tipoLabel: TIPOS[d.tipo],
+    asegurado: d.asegurado_nombre, telefono: d.asegurado_telefono, email: d.asegurado_email,
+    compania: d.compania === "No lo sé" ? "" : d.compania, poliza: d.poliza, patente: d.patente,
+    fecha: d.fecha, hora: d.hora, direccion: d.direccion,
+    detalle: email.text, fotos,
+    recibido: {
+      carnet: !!(d.carnet && d.carnet.frente && d.carnet.dorso),
+      fotos: d.fotosDanios.length > 0,
+      policial: (d.denunciaPolicial || []).length > 0,
+      tercero: d.terceros.length > 0 && d.terceros.every((t) => (t.docs || []).length > 0),
+      sinTerceros: d.terceros.length === 0,
+    },
+  });
+}
+
 /* ---------- Envío (Resend) ---------- */
 export async function sendWithResend(msg, env, fetchImpl = fetch) {
   const res = await fetchImpl("https://api.resend.com/emails", {
@@ -534,6 +561,9 @@ export async function handle(req, env = process.env, fetchImpl = fetch) {
   }
   extras.push(logToSheets(data, ref, env, fetchImpl)
     .catch((e) => console.error(`[denuncia] ${ref} no se registró en Sheets:`, e.message)));
+  // Panel privado: el caso queda como «Recibido» con sus fotos y el checklist.
+  extras.push(guardarEnPanel(data, ref, email, env)
+    .catch((e) => console.error(`[denuncia] ${ref} no se guardó en el panel:`, e.message)));
   await Promise.all(extras);
 
   return json(200, { ok: true, ref });
