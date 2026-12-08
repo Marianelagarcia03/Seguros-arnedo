@@ -1598,3 +1598,86 @@ a.ad-tr:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Consultas de cotización de la web (js/admin-consultas.js)
+   ========================================================================== */
+.ad-status--c-nueva {
+  color: var(--c-gold);
+  background: rgba(201, 173, 85, 0.14);
+}
+
+.ad-status--c-contactado {
+  color: #7fc8e0;
+  background: rgba(51, 141, 153, 0.18);
+}
+
+.ad-status--c-cotizada {
+  color: #b9a6f2;
+  background: rgba(140, 120, 220, 0.15);
+}
+
+.ad-status--c-ganada {
+  color: var(--c-success);
+  background: rgba(63, 191, 152, 0.14);
+}
+
+.ad-status--c-perdida {
+  color: #f0a39d;
+  background: rgba(224, 103, 95, 0.14);
+}
+
+.cs-kpi--alerta b {
+  color: #f0a39d;
+}
+
+.cs-seg small {
+  display: block;
+  font-size: var(--fs-xs);
+}
+
+.cs-seg--hoy {
+  font-weight: 700;
+  color: var(--c-gold);
+}
+
+.cs-seg--vencido {
+  font-weight: 700;
+  color: #f0a39d;
+}
+
+.cs-tr--vencido {
+  box-shadow: inset 3px 0 0 #e0675f;
+}
+
+.cs-tr--hoy {
+  box-shadow: inset 3px 0 0 var(--c-gold);
+}
+
+.cs-pre {
+  margin: 0;
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--c-cream);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cs-rapidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: -0.3rem 0 0.9rem;
+}
+
+.ad-detail-side .ad-btn + .ad-btn {
+  margin-left: 0.3rem;
+}
+
+@media (max-width: 720px) {
+  .ad-tabs a {
+    padding: 0.5rem 0.4rem;
+    font-size: var(--fs-xs);
+  }
+}

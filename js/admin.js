@@ -123,6 +123,7 @@
     if (parts[0] === "respuestas" && parts[1]) return viewRespuesta(parts[1]);
     if (parts[0] === "respuestas") return viewRespuestas(params);
     if (parts[0] === "formularios" && parts[1]) return viewEditor(parts[1]);
+    if (parts[0] === "consultas" && window.JMAConsultas) { dirty = false; return window.JMAConsultas.route(parts.slice(1), params); }
     if (parts[0] === "productores" && window.JMAProductores) { dirty = false; return window.JMAProductores.route(parts.slice(1), params); }
     return viewFormularios();
   }

@@ -4,6 +4,8 @@
 
 import { createHash } from "node:crypto";
 import { enviarAPlanilla, formId } from "../../lib/planilla.mjs";
+import { getStore } from "../../lib/formularios/store.mjs";
+import { guardarConsulta } from "../../lib/consultas.mjs";
 
 const DEFAULT_TO = "juanmanuelarnedo@gmail.com";
 const DEFAULT_FROM = '"Web SegurosArnedo.com" <onboarding@resend.dev>';
@@ -335,6 +337,17 @@ export async function handle(req, env = process.env, fetchImpl = fetch) {
       .catch((e) => console.error(`[cotizacion] ${ref} copia al cliente no enviada:`, e.message)));
   }
   extras.push(logToSheets(data, ref, full, env, fetchImpl, origen).catch((e) => console.error(`[cotizacion] ${ref} no se registró en Sheets:`, e.message)));
+  // Panel privado: queda como «Nueva» para hacerle seguimiento.
+  extras.push((async () => {
+    const store = await getStore(env);
+    const fuente = body.origen && typeof body.origen === "object" ? String(body.origen.fuente || "") : "";
+    await guardarConsulta(store, {
+      ref, tipo: data.tipo, seguro: data.tipo === "otro" && OTROS[data.otro_tipo] && data.otro_tipo !== "otro" ? OTROS[data.otro_tipo] : TIPOS[data.tipo],
+      nombre, telefono: data.telefono, email: data.email || "",
+      localidad: data.auto_localidad || data.hogar_localidad || data.viaje_destino || "",
+      detalle: full, resumen, origen, fuente: fuente.replace(/[^\p{L}\p{N} ._\/()#:+-]/gu, ""),
+    });
+  })().catch((e) => console.error(`[cotizacion] ${ref} no se guardó en el panel:`, e.message)));
   await Promise.all(extras);
 
   return json(200, { ok: true, ref, resumen });
