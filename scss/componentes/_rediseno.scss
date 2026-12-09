@@ -1344,3 +1344,80 @@ a.channel-card:hover {
 .legal .legal-note p {
   margin: 0;
 }
+
+/* ---------- Simulador de seguro de retiro ---------- */
+.sim-card {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.sim-range {
+  width: 100%;
+  accent-color: var(--c-petrol);
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  -webkit-appearance: auto !important;
+  appearance: auto !important;
+  height: 2rem !important;
+  min-height: 2rem;
+}
+
+.sim-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-sm);
+  color: var(--c-soft);
+}
+
+.field .sim-amount {
+  margin-top: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  max-width: 14rem;
+}
+
+.sim-result {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+}
+
+.sim-result div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sim-result span {
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+}
+
+.sim-result strong {
+  white-space: nowrap;
+  font-size: 1.2rem;
+  color: var(--c-petrol);
+}
+
+.sim-result p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+}
+
+@media (max-width: 560px) {
+  .sim-result {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sim-result div:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}

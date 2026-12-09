@@ -18,8 +18,21 @@ export const TIPOS = {
   hogar: "Seguro de hogar",
   ap: "Accidentes personales",
   viajero: "Asistencia al viajero",
+  retiro: "Seguro de retiro (simulador)",
   otro: "Otro seguro",
 };
+const SEXO = { hombre: "Hombre", mujer: "Mujer" };
+const COMPANIAS_RETIRO = { comparar: "Comparar San Cristóbal y Federación Patronal", sancristobal: "San Cristóbal Seguro de Retiro", fedpat: "Federación Patronal Seguros de Retiro" };
+const RETIRO_EDAD_MIN = 50, RETIRO_EDAD_MAX = 80, RETIRO_APORTE_MIN = 1000, RETIRO_APORTE_MAX = 100000000;
+const pesos = (n) => "$ " + Number(n).toLocaleString("es-AR", { maximumFractionDigits: 0 });
+export function retiroCalculo(d) {
+  const edad = parseInt(ageFrom(d.retiro_nacimiento), 10);
+  const edadRetiro = parseInt(d.retiro_edad, 10);
+  const aporte = parseInt(digits(d.retiro_aporte), 10);
+  if (!(edad >= 0) || !(edadRetiro > edad) || !(aporte > 0)) return null;
+  const anios = edadRetiro - edad;
+  return { edad, edadRetiro, anios, aporte, total: aporte * 12 * anios };
+}
 const OTROS = { moto: "Seguro de moto", vida: "Seguro de vida", retiro: "Seguro de retiro", comercio: "Integral de comercio", caucion: "Seguro de caución", agro: "Seguro agropecuario", art: "ART", rc: "Responsabilidad civil", otro: "Otro" };
 const PAGO = { tarjeta: "Tarjeta de crédito", cbu: "Débito por CBU", efectivo: "Efectivo" };
 const COBERTURAS = ["Responsabilidad civil", "Terceros", "Terceros completo", "Todo riesgo", "No lo sé"];
@@ -133,6 +146,23 @@ export function validate(body) {
       }
       return o;
     });
+  } else if (d.tipo === "retiro") {
+    need("retiro_nombre", null, 120);
+    pick("retiro_sexo", Object.keys(SEXO));
+    need("retiro_nacimiento", null, 10);
+    if (!errors.retiro_nacimiento) {
+      const edad = parseInt(ageFrom(d.retiro_nacimiento), 10);
+      if (!isISODate(d.retiro_nacimiento) || !(edad >= 18 && edad <= 75)) errors.retiro_nacimiento = "Revisá la fecha de nacimiento (entre 18 y 75 años).";
+    }
+    need("retiro_edad", null, 3);
+    const er = parseInt(d.retiro_edad, 10);
+    if (!errors.retiro_edad && !(/^\d{2}$/.test(d.retiro_edad) && er >= RETIRO_EDAD_MIN && er <= RETIRO_EDAD_MAX)) errors.retiro_edad = `Elegí una edad entre ${RETIRO_EDAD_MIN} y ${RETIRO_EDAD_MAX} años.`;
+    else if (!errors.retiro_edad && !errors.retiro_nacimiento && er <= parseInt(ageFrom(d.retiro_nacimiento), 10)) errors.retiro_edad = "La edad de retiro tiene que ser mayor que tu edad actual.";
+    need("retiro_aporte", null, 15);
+    d.retiro_aporte = digits(d.retiro_aporte);
+    const ap = parseInt(d.retiro_aporte, 10);
+    if (!errors.retiro_aporte && !(ap >= RETIRO_APORTE_MIN && ap <= RETIRO_APORTE_MAX)) errors.retiro_aporte = "Indicá un ahorro mensual válido.";
+    d.retiro_compania = COMPANIAS_RETIRO[clean(body.retiro_compania)] ? clean(body.retiro_compania) : "comparar";
   } else if (d.tipo === "otro") {
     pick("otro_tipo", Object.keys(OTROS));
     need("otro_nombre", null, 120);
@@ -179,16 +209,21 @@ export function buildText(d, ref, completo) {
       else rows.push(["Edad", (v.edad || ageFrom(v.nacimiento)) ? `${v.edad || ageFrom(v.nacimiento)} años` : ""]);
       sec(`Viajero ${i + 1}`, rows);
     });
+  } else if (d.tipo === "retiro") {
+    const c = retiroCalculo(d);
+    sec("Datos personales", [["Nombre y apellido", d.retiro_nombre], ["Sexo", SEXO[d.retiro_sexo]], ["Fecha de nacimiento", dmy(d.retiro_nacimiento), 1], ["Edad actual", c ? `${c.edad} años` : ""]]);
+    sec("Simulación", [["Edad de retiro", `${d.retiro_edad} años`], ["Años de ahorro", c ? String(c.anios) : ""], ["Ahorro mensual", pesos(d.retiro_aporte)],
+      ["Total aportado (sin rendimientos)", c ? pesos(c.total) : ""], ["Compañía", COMPANIAS_RETIRO[d.retiro_compania]]]);
   } else if (d.tipo === "otro") {
     sec("Consulta", [["Seguro", OTROS[d.otro_tipo]], ["Nombre y apellido", d.otro_nombre], ["Detalle", d.otro_detalle]]);
   }
   sec("Contacto", [["Teléfono / WhatsApp", d.telefono], ["Correo", d.email]]);
-  if (!completo && d.tipo !== "otro" && ref) L.push("", `DNI, domicilio y demás datos completos: en el correo de la solicitud ${ref}.`);
+  if (!completo && d.tipo !== "otro" && d.tipo !== "retiro" && ref) L.push("", `DNI, domicilio y demás datos completos: en el correo de la solicitud ${ref}.`);
   return L.join("\n");
 }
 
 export function nombreDe(d) {
-  return d.auto_nombre || d.hogar_nombre || d.ap_nombre || d.otro_nombre || (d.viajeros && d.viajeros[0] && d.viajeros[0].nombre) || "";
+  return d.auto_nombre || d.hogar_nombre || d.retiro_nombre || d.ap_nombre || d.otro_nombre || (d.viajeros && d.viajeros[0] && d.viajeros[0].nombre) || "";
 }
 
 // Mismo número para los reintentos de una misma solicitud (misma clave de envío)
@@ -324,7 +359,7 @@ export async function handle(req, env = process.env, fetchImpl = fetch) {
     const texto = [
       `Hola${nombre ? ", " + nombre.split(/[ ,]/)[0] : ""}:`,
       "",
-      `Recibimos tu solicitud de cotización (${ref}). Te vamos a responder con las opciones de lunes a viernes, de 9 a 18.`,
+      data.tipo === "retiro" ? `Recibimos tu simulación de seguro de retiro (${ref}). Te vamos a enviar la propuesta con la proyección de lo que podrías acumular y la renta, por correo y por WhatsApp, de lunes a viernes de 9 a 18.` : `Recibimos tu solicitud de cotización (${ref}). Te vamos a responder con las opciones de lunes a viernes, de 9 a 18.`,
       "",
       "Este es el resumen de lo que nos enviaste:",
       "",

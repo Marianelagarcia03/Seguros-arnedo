@@ -75,8 +75,88 @@
         <h1>Seguro de retiro en Córdoba: ahorrá hoy para complementar tu jubilación</h1>
         <p class="lead">Un ahorro a largo plazo con aportes que elegís vos, pensado para cuando dejes de trabajar. Nos contás tu edad y cuánto querés aportar, y te mostramos opciones por WhatsApp.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="./cotizar.html?seguro=retiro" data-cta="retiro-hero"><svg class="icon" aria-hidden="true" focusable="false" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="20" x="4" y="2" rx="2"></rect><line x1="8" x2="16" y1="6" y2="6"></line><line x1="16" x2="16" y1="14" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>Consultar por retiro</a>
+          <a class="btn btn-primary" href="#simulador" data-cta="retiro-hero"><svg class="icon" aria-hidden="true" focusable="false" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="20" x="4" y="2" rx="2"></rect><line x1="8" x2="16" y1="6" y2="6"></line><line x1="16" x2="16" y1="14" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>Simulá tu retiro</a>
           <a class="btn btn-outline" href="https://wa.me/5493515161257?text=Hola%20Juan%20Manuel%2C%20quisiera%20consultar%20por%20un%20seguro%20de%20retiro." target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" focusable="false" stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"></path></svg>Consultar por WhatsApp</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="simulador" aria-labelledby="sim-title">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <p class="eyebrow">Simulador</p>
+          <h2 id="sim-title">Simulá tu seguro de retiro</h2>
+          <p>Elegí a qué edad te querés retirar y cuánto podés ahorrar por mes. Te enviamos la propuesta con lo que podrías acumular y la renta, comparando San Cristóbal y Federación Patronal.</p>
+        </div>
+        <form class="form-card claim-form sim-card" id="retiro-form" action="/api/cotizacion" method="POST" novalidate>
+          <div class="hp-field" aria-hidden="true"><label for="r-web">No completar</label><input id="r-web" type="text" name="sitio_web" tabindex="-1" autocomplete="off"></div>
+          <div class="form-grid">
+            <fieldset class="choice field--full">
+              <legend>Sexo <span class="req" aria-hidden="true">*</span></legend>
+              <div class="choice-options"><label class="choice-option"><input type="radio" name="retiro_sexo" value="hombre"><span>Hombre</span></label><label class="choice-option"><input type="radio" name="retiro_sexo" value="mujer"><span>Mujer</span></label></div>
+              <span class="field-error" data-for="retiro_sexo" aria-live="polite"></span>
+            </fieldset>
+            <div class="field">
+              <label for="r-nacimiento">Fecha de nacimiento <span class="req" aria-hidden="true">*</span></label>
+              <input id="r-nacimiento" name="retiro_nacimiento" type="date" min="1950-01-01" autocomplete="bday" required>
+              <span class="field-error" data-for="retiro_nacimiento" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="r-edad">Edad de retiro: <strong id="r-edad-valor">65 años</strong></label>
+              <input id="r-edad" name="retiro_edad" type="range" min="50" max="80" step="1" value="65" class="sim-range">
+              <span class="sim-scale" aria-hidden="true"><span>50</span><span>80</span></span>
+              <span class="field-error" data-for="retiro_edad" aria-live="polite"></span>
+            </div>
+            <div class="field field--full">
+              <label for="r-aporte">Ahorro mensual (en pesos) <span class="req" aria-hidden="true">*</span></label>
+              <input id="r-aporte-rango" type="range" min="10000" max="1000000" step="5000" value="50000" class="sim-range" aria-label="Ahorro mensual">
+              <input id="r-aporte" name="retiro_aporte" type="text" inputmode="numeric" maxlength="15" class="sim-amount" autocomplete="off">
+              <span class="field-error" data-for="retiro_aporte" aria-live="polite"></span>
+            </div>
+            <div class="sim-result field--full" aria-live="polite">
+              <div><span>Años de ahorro</span><strong id="r-anios">—</strong></div>
+              <div><span>Ahorro mensual</span><strong id="r-mensual">—</strong></div>
+              <div><span>Total que aportarías</span><strong id="r-total">—</strong></div>
+              <p>Es la suma de tus aportes, sin contar rendimientos. La proyección con rendimientos y la renta mensual estimada te la enviamos en la propuesta.</p>
+            </div>
+            <fieldset class="choice field--full">
+              <legend>Compañía</legend>
+              <div class="choice-options"><label class="choice-option"><input type="radio" name="retiro_compania" value="comparar" checked><span>Comparar las dos</span></label><label class="choice-option"><input type="radio" name="retiro_compania" value="sancristobal"><span>San Cristóbal</span></label><label class="choice-option"><input type="radio" name="retiro_compania" value="fedpat"><span>Federación Patronal</span></label></div>
+            </fieldset>
+            <div class="field field--full">
+              <label for="r-nombre">Nombre y apellido <span class="req" aria-hidden="true">*</span></label>
+              <input id="r-nombre" name="retiro_nombre" type="text" maxlength="120" autocomplete="name" required>
+              <span class="field-error" data-for="retiro_nombre" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="r-tel">Celular con WhatsApp <span class="req" aria-hidden="true">*</span></label>
+              <input id="r-tel" name="telefono" type="tel" maxlength="30" placeholder="Ej.: 351 555-1234" autocomplete="tel" required>
+              <span class="field-error" data-for="telefono" aria-live="polite"></span>
+            </div>
+            <div class="field">
+              <label for="r-email">Correo electrónico <span class="opt">(opcional)</span></label>
+              <input id="r-email" name="email" type="email" maxlength="120" placeholder="Para recibir la propuesta por correo" autocomplete="email">
+              <span class="field-error" data-for="email" aria-live="polite"></span>
+            </div>
+          </div>
+          <p class="form-legal">Usamos tus datos solo para preparar tu propuesta. Ver la <a href="./privacidad.html">política de privacidad</a>.</p>
+          <div class="form-actions">
+            <button class="btn btn-primary btn-lg" type="submit" id="retiro-submit"><span class="btn-text">Quiero mi propuesta</span></button>
+          </div>
+          <div class="form-status" id="retiro-status" role="status" aria-live="polite" tabindex="-1"></div>
+          <div class="wa-alt" id="retiro-wa-alt" hidden>
+            <button class="btn btn-whatsapp" type="button" data-retiro-wa>Enviar por WhatsApp</button>
+          </div>
+        </form>
+        <div class="form-card claim-success sim-card" id="retiro-ok" hidden tabindex="-1">
+          <span class="claim-success-icon" aria-hidden="true"></span>
+          <h2>¡Recibimos tu simulación!</h2>
+          <p>Juan Manuel Arnedo te va a enviar la propuesta por WhatsApp (y por correo, si lo dejaste) de lunes a viernes, de 9 a 18.</p>
+          <p class="claim-ref" id="retiro-ref" hidden>Número de solicitud: <strong></strong></p>
+          <div class="wa-alt">
+            <p>¿Querés recibirla más rápido? Mandanos el resumen por WhatsApp.</p>
+            <button class="btn btn-whatsapp" type="button" data-retiro-wa>Enviar resumen por WhatsApp</button>
+          </div>
         </div>
       </div>
     </section>
@@ -88,12 +168,12 @@
           <h2 id="como-title">Tu cotización en tres pasos</h2>
         </div>
         <ol class="steps" role="list">
-          <li class="step reveal"><h3>Completás el formulario</h3><p>«Seguro de retiro» ya viene marcado desde esta página. Contanos tu edad, a qué edad te gustaría retirarte y cuánto podrías aportar por mes.</p></li>
+          <li class="step reveal"><h3>Usás el simulador</h3><p>Elegís a qué edad te querés retirar y cuánto podés ahorrar por mes, y ves al instante cuánto aportarías.</p></li>
           <li class="step reveal"><h3>Armamos una proyección</h3><p>Revisamos los planes disponibles y te mostramos cuánto podrías acumular con distintos aportes.</p></li>
-          <li class="step reveal"><h3>Te respondemos por WhatsApp</h3><p>Juan Manuel Arnedo te escribe con las alternativas y lo que incluye cada una, de lunes a viernes de 9 a 18. Elegís y gestionamos la póliza.</p></li>
+          <li class="step reveal"><h3>Te enviamos la propuesta</h3><p>Juan Manuel Arnedo te la manda por WhatsApp y por correo con las alternativas y lo que incluye cada una, de lunes a viernes de 9 a 18. Elegís y gestionamos la póliza.</p></li>
         </ol>
         <div class="center-cta">
-          <a class="btn btn-primary btn-lg" href="./cotizar.html?seguro=retiro" data-cta="retiro-pasos"><svg class="icon" aria-hidden="true" focusable="false" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="20" x="4" y="2" rx="2"></rect><line x1="8" x2="16" y1="6" y2="6"></line><line x1="16" x2="16" y1="14" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>Empezar la cotización</a>
+          <a class="btn btn-primary btn-lg" href="#simulador" data-cta="retiro-pasos"><svg class="icon" aria-hidden="true" focusable="false" stroke="currentColor" fill="none" stroke-width="2" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><rect width="16" height="20" x="4" y="2" rx="2"></rect><line x1="8" x2="16" y1="6" y2="6"></line><line x1="16" x2="16" y1="14" y2="18"></line><path d="M16 10h.01"></path><path d="M12 10h.01"></path><path d="M8 10h.01"></path><path d="M12 14h.01"></path><path d="M8 14h.01"></path><path d="M12 18h.01"></path><path d="M8 18h.01"></path></svg>Empezar la cotización</a>
         </div>
       </div>
     </section>
@@ -191,7 +271,7 @@
             <p>Contanos tu edad y cuánto podrías aportar. Te respondemos por WhatsApp con opciones.</p>
           </div>
           <div class="cta-band-actions">
-            <a class="btn btn-light" href="./cotizar.html?seguro=retiro" data-cta="retiro-final">Consultar por retiro</a>
+            <a class="btn btn-light" href="./cotizar.html?seguro=retiro" data-cta="retiro-final">Simulá tu retiro</a>
             <a class="btn btn-whatsapp" href="https://wa.me/5493515161257?text=Hola%20Juan%20Manuel%2C%20quisiera%20consultar%20por%20un%20seguro%20de%20retiro." target="_blank" rel="noopener"><svg class="icon" aria-hidden="true" focusable="false" stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"></path></svg>WhatsApp</a>
           </div>
         </div>
@@ -261,5 +341,6 @@
   </a>
 
   <script src="../js/main.js" defer></script>
+  <script src="../js/simulador-retiro.js" defer></script>
 </body>
 </html>
