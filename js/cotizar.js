@@ -501,6 +501,17 @@
     if (sel && ta && EJEMPLOS[sel.value]) ta.placeholder = EJEMPLOS[sel.value];
   }
   if (form.elements.otro_tipo) form.elements.otro_tipo.addEventListener("change", syncEjemplo);
+  // Retiro tiene su propio simulador: lo ofrecemos al elegirlo
+  if (form.elements.otro_tipo) form.elements.otro_tipo.addEventListener("change", function () {
+    var sel = form.elements.otro_tipo, box = document.getElementById("retiro-aviso");
+    if (sel.value === "retiro" && !box) {
+      box = document.createElement("p");
+      box.id = "retiro-aviso";
+      box.className = "form-hint";
+      box.innerHTML = 'Para el seguro de retiro tenemos un simulador: elegís edad de retiro y ahorro mensual y te enviamos la propuesta. <a href="./seguro-de-retiro-cordoba.html#simulador">Ir al simulador</a>';
+      sel.closest(".field").appendChild(box);
+    } else if (sel.value !== "retiro" && box) box.remove();
+  });
 
   /* ---------- Preselección desde el enlace (?seguro=auto, moto, hogar…) ---------- */
   (function () {
