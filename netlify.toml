@@ -15,6 +15,12 @@
   to = "/pages/seguro-de-hogar-cordoba.html"
   status = 301
 
+# Dirección corta para compartir: segurosarnedo.com/retiro (abre el simulador)
+[[redirects]]
+  from = "/retiro"
+  to = "/pages/seguro-de-retiro-cordoba.html#simulador"
+  status = 301
+
 # Dirección corta para compartir: segurosarnedo.com/productores
 [[redirects]]
   from = "/productores"
