@@ -501,6 +501,10 @@
     if (sel && ta && EJEMPLOS[sel.value]) ta.placeholder = EJEMPLOS[sel.value];
   }
   if (form.elements.otro_tipo) form.elements.otro_tipo.addEventListener("change", syncEjemplo);
+  // Botón «Seguro de retiro»: lleva directo al simulador
+  form.querySelectorAll("input[name='tipo'][data-ir]").forEach(function (r) {
+    r.addEventListener("change", function () { if (r.checked) window.location.href = r.getAttribute("data-ir"); });
+  });
   // Retiro tiene su propio simulador: lo ofrecemos al elegirlo
   if (form.elements.otro_tipo) form.elements.otro_tipo.addEventListener("change", function () {
     var sel = form.elements.otro_tipo, box = document.getElementById("retiro-aviso");
