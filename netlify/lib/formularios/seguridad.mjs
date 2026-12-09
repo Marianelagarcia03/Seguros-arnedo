@@ -73,6 +73,28 @@ export function checkUser(user, env) {
   return sameText(String(user || "").trim().toLowerCase(), String(env.ADMIN_USER || "").trim().toLowerCase());
 }
 
+// ---------- Contraseña cambiada por recuperación ----------
+// Si se recuperó la contraseña por correo, el hash nuevo queda en el almacén
+// privado (auth/clave). Vale mientras ADMIN_PASS_HASH en Netlify siga siendo el
+// mismo que había al cambiarla: si después se carga una clave nueva con el
+// generador, manda la de Netlify.
+export async function passwordRecord(store, env) {
+  const r = await store.getJSON("auth/clave");
+  if (!r || !r.hash || r.envHash !== String(env.ADMIN_PASS_HASH || "").trim()) return null;
+  return r;
+}
+
+export async function currentPassHash(store, env) {
+  const r = await passwordRecord(store, env);
+  return { hash: r ? r.hash : env.ADMIN_PASS_HASH, pv: r ? r.changedAt : null };
+}
+
+export function sha256(text) {
+  return createHash("sha256").update(String(text)).digest("base64url");
+}
+
+export { sameText };
+
 // ---------- Firmas (sesión y borradores) ----------
 export function sign(payload, env) {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
@@ -94,9 +116,11 @@ export function verifySigned(token, env) {
 }
 
 // ---------- Cookie de sesión ----------
-export function sessionCookie(env, user) {
+// `pv` = versión de la contraseña: si se cambia por recuperación, las sesiones
+// abiertas con la contraseña anterior dejan de valer.
+export function sessionCookie(env, user, pv) {
   const exp = Date.now() + SESSION_HOURS * 3600 * 1000;
-  const v = sign({ u: user, exp, k: "s" }, env);
+  const v = sign({ u: user, exp, k: "s", ...(pv ? { pv } : {}) }, env);
   return `${COOKIE}=${v}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${SESSION_HOURS * 3600}`;
 }
 

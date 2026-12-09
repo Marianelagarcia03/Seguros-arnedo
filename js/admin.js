@@ -26,7 +26,7 @@
       body: body !== undefined ? JSON.stringify(body) : undefined
     }).then(function (r) {
       return r.json().catch(function () { return { ok: false, error: "Respuesta inválida del servidor." }; }).then(function (j) {
-        if (r.status === 401 && path !== "/login") { showLogin("Tu sesión terminó. Volvé a ingresar."); throw new Error("401"); }
+        if (r.status === 401 && path !== "/login" && path !== "/recuperar" && path !== "/restablecer") { showLogin("Tu sesión terminó. Volvé a ingresar."); throw new Error("401"); }
         j.status = r.status;
         return j;
       });
@@ -97,8 +97,10 @@
       '<form id="ad-login" novalidate><div class="field"><label for="ad-user">Usuario</label><input id="ad-user" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>' +
       '<div class="field"><label for="ad-pass">Contraseña</label><input id="ad-pass" type="password" autocomplete="current-password" required></div>' +
       '<div class="form-status' + (msg ? " is-visible is-error" : "") + '" id="ad-login-msg" role="alert">' + esc(msg || "") + "</div>" +
-      '<button class="btn btn-primary btn-block" type="submit" id="ad-login-btn">Ingresar</button></form></section>';
+      '<button class="btn btn-primary btn-block" type="submit" id="ad-login-btn">Ingresar</button></form>' +
+      '<p class="ad-muted" style="text-align:center;margin-top:1rem"><button class="ad-link" type="button" id="ad-forgot">¿Olvidaste tu contraseña?</button></p></section>';
     $("ad-user").focus();
+    $("ad-forgot").addEventListener("click", function () { showForgot(); });
     $("ad-login").addEventListener("submit", function (e) {
       e.preventDefault();
       var btn = $("ad-login-btn"), box = $("ad-login-msg");
@@ -108,6 +110,56 @@
         box.textContent = j.error || "No se pudo ingresar."; box.className = "form-status is-visible is-error";
         $("ad-pass").value = ""; $("ad-pass").focus();
       }).catch(function () {}).then(function () { btn.disabled = false; btn.textContent = "Ingresar"; });
+    });
+  }
+
+  // ---------- Recuperar contraseña ----------
+  function showForgot() {
+    setTop(false);
+    app.innerHTML = '<section class="ad-card ad-narrow ad-login"><img src="/img/web/logo-160.webp" alt="" width="64" height="64">' +
+      '<h1 class="ad-h1">Recuperar contraseña</h1>' +
+      '<p class="ad-muted">Te mandamos un enlace al correo registrado del panel para que elijas una contraseña nueva. Vale 30 minutos y sirve una sola vez. En el correo también figura tu usuario.</p>' +
+      '<div class="form-status" id="ad-rec-msg" role="alert"></div>' +
+      '<button class="btn btn-primary btn-block" type="button" id="ad-rec-btn">Enviarme el enlace</button>' +
+      '<p class="ad-muted" style="text-align:center;margin-top:1rem"><button class="ad-link" type="button" id="ad-rec-back">Volver al ingreso</button></p></section>';
+    $("ad-rec-back").addEventListener("click", function () { showLogin(); });
+    $("ad-rec-btn").addEventListener("click", function () {
+      var btn = $("ad-rec-btn"), box = $("ad-rec-msg");
+      btn.disabled = true; btn.textContent = "Enviando…";
+      api("POST", "/recuperar", {}).then(function (j) {
+        if (j.ok) {
+          box.textContent = "Listo: revisá tu correo (y la carpeta de spam). El enlace vence en 30 minutos.";
+          box.className = "form-status is-visible is-success";
+          btn.textContent = "Enlace enviado";
+          return;
+        }
+        box.textContent = j.error || "No se pudo enviar el enlace."; box.className = "form-status is-visible is-error";
+        btn.disabled = false; btn.textContent = "Enviarme el enlace";
+      }).catch(function () { btn.disabled = false; btn.textContent = "Enviarme el enlace"; });
+    });
+  }
+
+  function showReset(token) {
+    setTop(false);
+    app.innerHTML = '<section class="ad-card ad-narrow ad-login"><img src="/img/web/logo-160.webp" alt="" width="64" height="64">' +
+      '<h1 class="ad-h1">Elegí una contraseña nueva</h1><p class="ad-muted">Mínimo 12 caracteres. Conviene guardarla en un gestor de contraseñas.</p>' +
+      '<form id="ad-reset" novalidate><div class="field"><label for="ad-new1">Contraseña nueva</label><input id="ad-new1" type="password" autocomplete="new-password" minlength="12" required></div>' +
+      '<div class="field"><label for="ad-new2">Repetir contraseña</label><input id="ad-new2" type="password" autocomplete="new-password" minlength="12" required></div>' +
+      '<div class="form-status" id="ad-reset-msg" role="alert"></div>' +
+      '<button class="btn btn-primary btn-block" type="submit" id="ad-reset-btn">Guardar y entrar</button></form>' +
+      '<p class="ad-muted" style="text-align:center;margin-top:1rem"><button class="ad-link" type="button" id="ad-reset-back">Volver al ingreso</button></p></section>';
+    $("ad-new1").focus();
+    $("ad-reset-back").addEventListener("click", function () { location.hash = ""; showLogin(); });
+    $("ad-reset").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var btn = $("ad-reset-btn"), box = $("ad-reset-msg"), a = $("ad-new1").value, b = $("ad-new2").value;
+      var err = a.length < 12 ? "La contraseña tiene que tener al menos 12 caracteres." : (a !== b ? "Las dos contraseñas no coinciden." : "");
+      if (err) { box.textContent = err; box.className = "form-status is-visible is-error"; return; }
+      btn.disabled = true; btn.textContent = "Guardando…";
+      api("POST", "/restablecer", { token: token, clave: a, clave2: b }).then(function (j) {
+        if (j.ok) { location.hash = "#/formularios"; toast("Contraseña cambiada."); boot(); return; }
+        box.textContent = j.error || "No se pudo cambiar la contraseña."; box.className = "form-status is-visible is-error";
+      }).catch(function () {}).then(function () { btn.disabled = false; btn.textContent = "Guardar y entrar"; });
     });
   }
 
@@ -147,6 +199,8 @@
   function boot() {
     api("GET", "/estado").then(function (j) {
       if (j.faltan && j.faltan.length) return showSetup(j.faltan);
+      var rh = location.hash.match(/^#\/restablecer\?t=([A-Za-z0-9_-]{20,})/);
+      if (rh) return showReset(rh[1]);
       if (!j.sesion) return showLogin();
       return api("GET", "/catalogo").then(function (c) { CAT = c; route(); });
     }).catch(function (e) { if (e.message !== "401") app.innerHTML = '<p class="ad-muted">No se pudo conectar con el servidor. Recargá la página.</p>'; });

@@ -5,6 +5,7 @@ import { getStore, getMany } from "./store.mjs";
 import {
   json, randomId, configStatus, verifyPassword, checkUser, sessionCookie, clearCookie,
   readSession, sameOrigin, ipKey, rateLimit, resetLimit, decrypt,
+  hashPassword, currentPassHash, passwordRecord, sha256, sameText,
 } from "./seguridad.mjs";
 import { normalizeForm, PLANTILLAS, ESTADOS, RAMOS, TIPOS, ILUSTRACIONES, mask } from "./esquema.mjs";
 import { indexEntry } from "./api-publica.mjs";
@@ -49,14 +50,40 @@ async function createForm(store, base, extra = {}) {
 
 const safeName = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
 
-export async function handle(req, env = process.env) {
+// ---------- Recuperación de contraseña ----------
+// El enlace solo se manda a una dirección fija (no la elige quien lo pide).
+const RECUPERO_MIN = 30;
+const recuperoEmail = (env) => String(env.ADMIN_RECUPERO_EMAIL || "juanmanuelarnedo@gmail.com").trim();
+
+async function sendMail(env, to, subject, text, fetchImpl) {
+  const key = String(env.RESEND_API_KEY || "").trim();
+  if (!key) throw new Error("Falta RESEND_API_KEY");
+  const from = env.FORMULARIOS_FROM || env.COTIZACION_FROM || env.DENUNCIA_FROM || '"SegurosArnedo.com" <onboarding@resend.dev>';
+  const r = await fetchImpl("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+    body: JSON.stringify({ from, to: [to], subject, text }),
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!r.ok) throw new Error("Resend respondió " + r.status);
+}
+
+// Sesión válida: firma correcta y emitida con la contraseña vigente.
+async function validSession(req, env, store) {
+  const s = readSession(req, env);
+  if (!s) return null;
+  const rec = await passwordRecord(store, env);
+  return (rec ? rec.changedAt : null) === (s.pv || null) ? s : null;
+}
+
+export async function handle(req, env = process.env, fetchImpl = fetch) {
   const url = new URL(req.url);
   const parts = url.pathname.replace(/^\/api\/admin\/?/, "").split("/").filter(Boolean);
   const m = req.method;
   const faltan = configStatus(env);
 
   if (parts[0] === "estado" && m === "GET") {
-    const s = faltan.length ? null : readSession(req, env);
+    const s = faltan.length ? null : await validSession(req, env, await getStore(env));
     return json({ ok: true, faltan, sesion: !!s, usuario: s ? s.u : null });
   }
   if (faltan.length) return json({ ok: false, error: "El panel todavía no está configurado.", faltan }, 503);
@@ -73,14 +100,64 @@ export async function handle(req, env = process.env) {
       return json({ ok: false, error: `Demasiados intentos. Esperá ${Math.ceil(wait / 60)} minutos y probá de nuevo.` }, 429);
     }
     const okUser = checkUser(b.usuario, env);
-    const okPass = verifyPassword(b.clave || "", env.ADMIN_PASS_HASH);
+    const cur = await currentPassHash(store, env);
+    const okPass = verifyPassword(b.clave || "", cur.hash);
     if (!okUser || !okPass) return json({ ok: false, error: "Usuario o contraseña incorrectos." }, 401);
     await resetLimit(store, "login-ip/" + ipKey(req, env));
-    return json({ ok: true }, 200, { "set-cookie": sessionCookie(env, String(b.usuario).trim().toLowerCase()) });
+    return json({ ok: true }, 200, { "set-cookie": sessionCookie(env, String(b.usuario).trim().toLowerCase(), cur.pv) });
+  }
+
+  // Pedir el enlace de recuperación: siempre va a la dirección fija.
+  if (parts[0] === "recuperar" && m === "POST") {
+    const ipLim = await rateLimit(store, "rec-ip/" + ipKey(req, env), 3, 60 * 60 * 1000);
+    const allLim = await rateLimit(store, "rec-all", 6, 60 * 60 * 1000);
+    if (!ipLim.ok || !allLim.ok) {
+      return json({ ok: false, error: "Ya se pidieron varios enlaces. Revisá tu correo o esperá una hora para pedir otro." }, 429);
+    }
+    if (!String(env.RESEND_API_KEY || "").trim()) {
+      return json({ ok: false, error: "El envío de correos no está configurado en el sitio (falta RESEND_API_KEY)." }, 503);
+    }
+    const token = randomId(32);
+    await store.setJSON("auth/reset", { h: sha256(token), exp: Date.now() + RECUPERO_MIN * 60 * 1000 });
+    const base = (env.URL || "https://segurosarnedo.com").replace(/\/$/, "");
+    const link = `${base}/admin/formularios#/restablecer?t=${token}`;
+    const text = `Se pidió recuperar la contraseña del panel de SegurosArnedo.com.\n\n` +
+      `Usuario del panel: ${String(env.ADMIN_USER).trim()}\n\n` +
+      `Para elegir una contraseña nueva, abrí este enlace (vale ${RECUPERO_MIN} minutos y sirve una sola vez):\n${link}\n\n` +
+      `Si no lo pediste vos, ignorá este correo: tu contraseña actual sigue funcionando.`;
+    try {
+      await sendMail(env, recuperoEmail(env), "Recuperar contraseña del panel – SegurosArnedo.com", text, fetchImpl);
+    } catch (e) {
+      console.error("[panel] No se pudo enviar el correo de recuperación:", e.message);
+      return json({ ok: false, error: "No se pudo enviar el correo. Probá de nuevo en unos minutos." }, 502);
+    }
+    return json({ ok: true });
+  }
+
+  // Elegir la contraseña nueva con el enlace del correo.
+  if (parts[0] === "restablecer" && m === "POST") {
+    let b = {};
+    try { b = await req.json(); } catch {}
+    const lim = await rateLimit(store, "rst-ip/" + ipKey(req, env), 10, 15 * 60 * 1000);
+    if (!lim.ok) return json({ ok: false, error: "Demasiados intentos. Esperá unos minutos." }, 429);
+    const rec = await store.getJSON("auth/reset");
+    const okToken = rec && rec.h && Date.now() <= rec.exp && typeof b.token === "string" && sameText(sha256(b.token), rec.h);
+    if (!okToken) return json({ ok: false, error: "El enlace no es válido o ya venció. Pedí uno nuevo desde la pantalla de ingreso." }, 400);
+    const clave = String(b.clave || "");
+    if (clave.length < 12 || clave.length > 200) return json({ ok: false, error: "La contraseña tiene que tener al menos 12 caracteres." }, 400);
+    if (clave !== String(b.clave2 || "")) return json({ ok: false, error: "Las dos contraseñas no coinciden." }, 400);
+    const changedAt = new Date().toISOString();
+    await store.setJSON("auth/clave", { hash: hashPassword(clave), changedAt, envHash: String(env.ADMIN_PASS_HASH || "").trim() });
+    await store.del("auth/reset");
+    await resetLimit(store, "login-ip/" + ipKey(req, env));
+    sendMail(env, recuperoEmail(env), "Se cambió la contraseña del panel – SegurosArnedo.com",
+      `La contraseña del panel de SegurosArnedo.com se cambió el ${new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Cordoba" })}.\n\nSi no fuiste vos, pedí un nuevo enlace de recuperación cuanto antes.`, fetchImpl)
+      .catch((e) => console.error("[panel] Aviso de cambio no enviado:", e.message));
+    return json({ ok: true }, 200, { "set-cookie": sessionCookie(env, String(env.ADMIN_USER).trim().toLowerCase(), changedAt) });
   }
   if (parts[0] === "salir" && m === "POST") return json({ ok: true }, 200, { "set-cookie": clearCookie() });
 
-  const session = readSession(req, env);
+  const session = await validSession(req, env, store);
   if (!session) return json({ ok: false, error: "Tu sesión terminó. Volvé a ingresar." }, 401);
 
   // ---------- Organización de Productores ----------
