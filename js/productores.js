@@ -377,7 +377,7 @@
     if (j.ref) {
       refBox.hidden = false;
       refBox.querySelector("strong").textContent = j.ref;
-      var msg = "Hola Juan Manuel, te escribo por la Organización de Productores. Mi número de solicitud es " + j.ref + ".";
+      var msg = "Hola SegurosArnedo.com, te escribo por la Organización de Productores. Mi número de solicitud es " + j.ref + ".";
       $("org-wa").href = "https://wa.me/5493515161257?text=" + encodeURIComponent(msg);
     } else {
       refBox.hidden = true;

@@ -41,7 +41,7 @@
   var CONFIG = {
     whatsapp: "5493515161257", // +54 9 351 516-1257
     email: "",
-    defaultMessage: "Hola Juan Manuel, quisiera hacer una consulta.",
+    defaultMessage: "Hola SegurosArnedo.com, quisiera hacer una consulta.",
     // Google Analytics 4: pegá acá el ID de medición (ej. "G-ABC123XYZ").
     // Vacío = la medición queda desactivada y no se carga ningún script de Google.
     ga4Id: "G-B2FYNW5WKG",
@@ -218,7 +218,7 @@
       var data = new FormData(quoteForm);
       var key = data.get("seguro");
       var lines = [
-        "Hola Juan Manuel, quiero solicitar una cotización.",
+        "Hola SegurosArnedo.com, quiero solicitar una cotización.",
         "",
         "• Seguro: " + (PRODUCTS[key] || key || "-"),
         "• Nombre: " + (data.get("nombre") || "").toString().trim(),

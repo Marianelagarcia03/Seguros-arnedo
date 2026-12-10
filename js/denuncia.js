@@ -110,7 +110,7 @@
     var today = new Date(todayISO() + "T12:00:00");
     var html = limit >= today
       ? "<strong>Plazo para avisar a la compañía:</strong> la Ley de Seguros (17.418) fija 3 días desde que conocés el siniestro. Si te enteraste ese mismo día, vence el <strong>" + dmy(limit) + "</strong>."
-      : "<strong>Atención:</strong> el plazo de 3 días que fija la Ley de Seguros (17.418) venció el " + dmy(limit) + " si te enteraste ese mismo día. Enviá igual la denuncia: Juan Manuel te va a indicar cómo seguir.";
+      : "<strong>Atención:</strong> el plazo de 3 días que fija la Ley de Seguros (17.418) venció el " + dmy(limit) + " si te enteraste ese mismo día. Enviá igual la denuncia: te vamos a indicar cómo seguir.";
     boxes.forEach(function (b) { b.innerHTML = html; b.hidden = false; });
   }
   $("d-fecha").addEventListener("change", updateDeadline);
@@ -597,7 +597,7 @@
               var ref = $("denuncia-ref");
               ref.querySelector("strong").textContent = r.data.ref;
               ref.hidden = false;
-              $("ok-wa").href = "https://wa.me/5493515161257?text=" + encodeURIComponent("Hola Juan Manuel, acabo de enviar la denuncia de siniestro " + r.data.ref + " desde la web.");
+              $("ok-wa").href = "https://wa.me/5493515161257?text=" + encodeURIComponent("Hola SegurosArnedo.com, acabo de enviar la denuncia de siniestro " + r.data.ref + " desde la web.");
             }
             form.hidden = true;
             draftBanner.hidden = true;
