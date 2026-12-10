@@ -9,6 +9,12 @@
   to = "/pages/cotizar.html"
   status = 301
 
+# La página del profesional pasó a «Sobre SegurosArnedo.com»
+[[redirects]]
+  from = "/pages/juan-manuel-arnedo.html"
+  to = "/pages/sobre-segurosarnedo.html"
+  status = 301
+
 # Dirección corta para compartir: segurosarnedo.com/auto (seguro de auto en todo el país)
 [[redirects]]
   from = "/auto"

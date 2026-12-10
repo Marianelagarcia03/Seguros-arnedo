@@ -91,7 +91,7 @@
   }
 
   function waUrl() {
-    var txt = resumen || ("Hola Juan Manuel, quiero mi propuesta de seguro de retiro" + (ref ? " (" + ref + ")" : "") + ".");
+    var txt = resumen || ("Hola SegurosArnedo.com, quiero mi propuesta de seguro de retiro" + (ref ? " (" + ref + ")" : "") + ".");
     return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(txt);
   }
   document.querySelectorAll("[data-retiro-wa]").forEach(function (b) {

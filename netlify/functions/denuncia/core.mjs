@@ -379,7 +379,7 @@ function buildClientCopy(d, ref, email) {
     `Hola, ${d.asegurado_nombre}:`,
     "",
     `Recibimos tu denuncia de siniestro. Tu número de denuncia es ${ref}.`,
-    "Juan Manuel la va a revisar y se va a comunicar con vos para los próximos pasos.",
+    "La vamos a revisar y nos vamos a comunicar con vos para los próximos pasos.",
     "",
     `Recordá: la Ley de Seguros (17.418) fija 3 días desde que conocés el siniestro para comunicarlo a la compañía. Contando desde la fecha del hecho, vence el ${dmy(plusDays(d.fecha, 3))}.`,
     "",
