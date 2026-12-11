@@ -422,7 +422,7 @@
           lastRef = r.body.ref || "";
           lastSummary = r.body.resumen || "";
           if (lastRef) { $("cotizar-ref").querySelector("strong").textContent = lastRef; $("cotizar-ref").hidden = false; }
-          $("ok-texto").textContent = "Tu solicitud de " + TIPOS[data.tipo].toLowerCase() + " nos llegó. Te vamos a responder al " + data.telefono + " de lunes a viernes, de 9 a 18.";
+          $("ok-texto").textContent = "Tu solicitud de " + TIPOS[data.tipo].toLowerCase() + " nos llegó. Te vamos a responder al " + data.telefono + " de lunes a viernes, de 9 a 17.";
           var abierto = finishWa(true);
           $("wa-ok-titulo").textContent = abierto
             ? "Se abrió WhatsApp con tu solicitud lista. Tocá Enviar para enviárnosla."
