@@ -359,7 +359,7 @@ export async function handle(req, env = process.env, fetchImpl = fetch) {
     const texto = [
       `Hola${nombre ? ", " + nombre.split(/[ ,]/)[0] : ""}:`,
       "",
-      data.tipo === "retiro" ? `Recibimos tu simulación de seguro de retiro (${ref}). Te vamos a enviar la propuesta con la proyección de lo que podrías acumular y la renta, por correo y por WhatsApp, de lunes a viernes de 9 a 18.` : `Recibimos tu solicitud de cotización (${ref}). Te vamos a responder con las opciones de lunes a viernes, de 9 a 18.`,
+      data.tipo === "retiro" ? `Recibimos tu simulación de seguro de retiro (${ref}). Te vamos a enviar la propuesta con la proyección de lo que podrías acumular y la renta, por correo y por WhatsApp, de lunes a viernes de 9 a 17.` : `Recibimos tu solicitud de cotización (${ref}). Te vamos a responder con las opciones de lunes a viernes, de 9 a 17.`,
       "",
       "Este es el resumen de lo que nos enviaste:",
       "",
