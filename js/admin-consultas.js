@@ -69,7 +69,7 @@
       var tipos = {};
       all.forEach(function (c) { tipos[c.tipo] = c.tipo === "otro" ? "Otros seguros" : c.tipo === "contacto" ? "Formulario de contacto" : c.seguro || c.tipo; });
       var cerradas = k.ganada + k.perdida;
-      p.app.innerHTML = '<div class="ad-head"><div><h1 class="ad-h1">Consultas</h1><p class="ad-muted">Las cotizaciones que piden desde la web. Marcá en qué quedó cada una y cuándo volver a contactarla.</p></div></div>' +
+      p.app.innerHTML = '<div class="ad-head"><div><h1 class="ad-h1">Consultas</h1><p class="ad-muted">Cotizaciones y consultas que llegan desde la web. Marcá en qué quedó cada una y cuándo volver a contactarla.</p></div></div>' +
         '<div class="pr-kpis">' +
         kpi("abiertas", k.abiertas, "Abiertas", " pr-kpi--total") +
         kpi("seguir", k.seguir, "Para contactar hoy", k.seguir ? " cs-kpi--alerta" : "") +
@@ -102,7 +102,7 @@
           rows.map(function (c) {
             return '<a class="ad-tr' + (alerta(c) ? " cs-tr--" + alerta(c) : "") + '" role="row" href="#/consultas/' + esc(c.id) + '"><span role="cell" class="ad-name">' + esc(c.nombre || "(sin nombre)") + "<small>" + esc(c.ref) + (c.nota ? " · " + esc(c.nota) : "") + '</small></span><span role="cell">' + esc(c.seguro) + (c.localidad ? "<small>" + esc(c.localidad) + "</small>" : "") + '</span><span role="cell">' + esc(P().fecha(c.createdAt)) + (c.fuente ? "<small>Vino de: " + esc(c.fuente) + "</small>" : "") + '</span><span role="cell">' + seguimientoHtml(c) + '</span><span role="cell">' + badge(c.estado) + "</span></a>";
           }).join("") + "</div>"
-          : '<div class="ad-card"><p class="ad-muted">' + (all.length ? "No hay consultas con esos filtros." : "Todavía no llegó ninguna consulta desde que se activó esta sección. Las nuevas cotizaciones de la web van a aparecer acá.") + "</p></div>";
+          : '<div class="ad-card"><p class="ad-muted">' + (all.length ? "No hay consultas con esos filtros." : "Todavía no llegó ninguna consulta desde que se activó esta sección. Las nuevas cotizaciones y consultas de la web van a aparecer acá.") + "</p></div>";
       }
       function setEstado(v) {
         $("c-estado").value = v;
