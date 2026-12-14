@@ -285,7 +285,7 @@ async function logToSheets(d, ref, full, env, fetchImpl, origen = "") {
 const json = (status, obj) =>
   new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 
-function originAllowed(origin, env) {
+export function originAllowed(origin, env) {
   if (!origin) return true;
   let host;
   try { host = new URL(origin).hostname; } catch { return false; }
