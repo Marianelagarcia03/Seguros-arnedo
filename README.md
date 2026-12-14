@@ -14,7 +14,7 @@ Proyecto creado originalmente como proyecto final del curso de Desarrollo Web de
 - `HTML5` semántico (sin frameworks)
 - `CSS3` con estructura `SCSS` (parciales en `scss/`)
 - `JavaScript` sin dependencias (`js/main.js`)
-- Formulario de contacto con [Formspree](https://formspree.io/)
+- Formulario de contacto propio (`/api/contacto`): avisa por correo y guarda la consulta en el panel (pestaña Consultas)
 - `Git & GitHub`
 
 ## 📄 Páginas

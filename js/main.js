@@ -4,7 +4,7 @@
    - Encabezado fijo con estado al desplazarse
    - Enlaces de WhatsApp con mensajes personalizados por producto
    - Formulario de cotización → WhatsApp o correo con los datos cargados
-   - Formulario de contacto → envío real a Formspree con manejo de errores
+   - Formulario de contacto → /api/contacto (correo + panel) con manejo de errores
    - Animaciones de aparición discretas
    ========================================================================== */
 (function () {
@@ -251,9 +251,28 @@
     });
   }
 
-  /* ---------- Formulario de contacto → Formspree ---------- */
+  /* ---------- Formulario de contacto → /api/contacto (correo + panel) ---------- */
   var contactForm = document.getElementById("contact-form");
   if (contactForm) {
+    var newContactKey = function () {
+      return window.crypto && crypto.randomUUID ? crypto.randomUUID() : "c" + Date.now() + Math.random().toString(36).slice(2, 10);
+    };
+    var contactKey = newContactKey();
+    var siniestroHtml = ' Si tuviste un siniestro, cargá los datos ahora en <a href="./denuncia.html">la página de denuncia</a> para ganar tiempo.';
+    var contactFail = function () {
+      status(
+        contactForm,
+        "error",
+        'No pudimos enviar el mensaje en este momento. Escribinos por <a href="' +
+          waUrl(CONFIG.defaultMessage) +
+          '" target="_blank" rel="noopener">WhatsApp</a>.'
+      );
+    };
+    // Vuelta del envío sin JavaScript (?envio=ok|error)
+    var envio = new URLSearchParams(window.location.search).get("envio");
+    if (envio === "ok") status(contactForm, "ok", "¡Gracias! Recibimos tu mensaje y te vamos a responder a la brevedad.");
+    else if (envio === "error") contactFail();
+
     contactForm.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!validate(contactForm)) return;
@@ -263,26 +282,48 @@
         btn.disabled = true;
         btn.textContent = "Enviando…";
       }
-      fetch(contactForm.action, {
+      var fd = new FormData(contactForm);
+      var data = { idem: contactKey };
+      ["nombre", "telefono", "email", "motivo", "consulta", "_gotcha"].forEach(function (k) {
+        data[k] = (fd.get(k) || "").toString();
+      });
+      try {
+        var o = JSON.parse(localStorage.getItem("sa_origen") || "null");
+        if (o) data.origen = { fuente: o.s, medio: o.m, campania: o.c, entrada: o.l };
+      } catch (err) { /* sin origen */ }
+      fetch("/api/contacto", {
         method: "POST",
-        body: new FormData(contactForm),
-        headers: { Accept: "application/json" }
+        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json", Accept: "application/json" }
       })
         .then(function (res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          track("generate_lead", { formulario: "contacto", motivo: contactForm.motivo ? contactForm.motivo.value : "" });
-          contactForm.reset();
-          status(contactForm, "ok", "¡Gracias! Recibimos tu mensaje y te vamos a responder a la brevedad.");
+          return res.json().catch(function () { return {}; }).then(function (body) {
+            if (res.status === 422 && body.errors) {
+              Object.keys(body.errors).forEach(function (k) {
+                var input = contactForm.elements[k];
+                var field = input && input.closest ? input.closest(".field") : null;
+                if (!field) return;
+                field.classList.add("has-error");
+                var er = field.querySelector(".field-error");
+                if (er) er.textContent = body.errors[k];
+                input.setAttribute("aria-invalid", "true");
+              });
+              status(contactForm, "error", "Revisá los campos marcados en rojo.");
+              return;
+            }
+            if (!res.ok || !body.ok) throw new Error("HTTP " + res.status);
+            track("generate_lead", { formulario: "contacto", motivo: data.motivo, origen_fuente: (data.origen && data.origen.fuente) || "" });
+            contactForm.reset();
+            contactKey = newContactKey();
+            status(
+              contactForm,
+              "ok",
+              "¡Gracias! Recibimos tu mensaje y te vamos a responder a la brevedad." +
+                (body.motivo === "Tuve un siniestro" ? siniestroHtml : "")
+            );
+          });
         })
-        .catch(function () {
-          status(
-            contactForm,
-            "error",
-            'No pudimos enviar el mensaje en este momento. Escribinos por <a href="' +
-              waUrl(CONFIG.defaultMessage) +
-              '" target="_blank" rel="noopener">WhatsApp</a>.'
-          );
-        })
+        .catch(contactFail)
         .then(function () {
           if (btn) {
             btn.disabled = false;

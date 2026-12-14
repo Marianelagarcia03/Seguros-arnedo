@@ -37,6 +37,10 @@
   function primerNombre(n) { return String(n || "").trim().split(/[ ,]+/)[0] || ""; }
   function mensajeWA(c) {
     var n = primerNombre(c.nombre);
+    if (c.tipo === "contacto") {
+      return "Hola" + (n ? " " + n : "") + ", ¿cómo estás? Soy Juan Manuel Arnedo, Productor Asesor de Seguros de SegurosArnedo.com. " +
+        "Recibí tu consulta desde la web (" + c.ref + ") y te escribo por acá para ayudarte.";
+    }
     return "Hola" + (n ? " " + n : "") + ", ¿cómo estás? Soy Juan Manuel Arnedo, Productor Asesor de Seguros de SegurosArnedo.com. " +
       "Recibí tu solicitud de cotización de " + String(c.seguro || "seguro").replace(/^Otro seguro$/, "seguro").replace(/^([A-ZÁÉÍÓÚ])(?=[a-záéíóúñ])/, function (x) { return x.toLowerCase(); }) +
       " (" + c.ref + "). Ya estoy trabajando en las opciones y te escribo por acá.";
@@ -63,7 +67,7 @@
         return '<button type="button" class="pr-kpi' + (eSel === id ? " is-active" : "") + (extra || "") + '" data-kpi="' + id + '"><b>' + n + "</b><span>" + txt + "</span></button>";
       };
       var tipos = {};
-      all.forEach(function (c) { tipos[c.tipo] = c.tipo === "otro" ? "Otros seguros" : c.seguro || c.tipo; });
+      all.forEach(function (c) { tipos[c.tipo] = c.tipo === "otro" ? "Otros seguros" : c.tipo === "contacto" ? "Formulario de contacto" : c.seguro || c.tipo; });
       var cerradas = k.ganada + k.perdida;
       p.app.innerHTML = '<div class="ad-head"><div><h1 class="ad-h1">Consultas</h1><p class="ad-muted">Las cotizaciones que piden desde la web. Marcá en qué quedó cada una y cuándo volver a contactarla.</p></div></div>' +
         '<div class="pr-kpis">' +
