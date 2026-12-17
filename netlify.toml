@@ -3,6 +3,10 @@
 [functions]
   directory = "netlify/functions"
 
+# Una sola dirección por página: los enlaces quedan con .html, igual que el canonical y el sitemap.
+[build.processing.html]
+  pretty_urls = false
+
 # Dirección corta para compartir: segurosarnedo.com/cotizar (conserva ?seguro=… y las utm)
 [[redirects]]
   from = "/cotizar"
