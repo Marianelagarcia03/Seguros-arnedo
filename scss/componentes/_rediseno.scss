@@ -1457,3 +1457,22 @@ a.channel-card:hover {
     font-weight: 700;
   }
 }
+
+/* Botón y subtítulos dentro de los artículos */
+.legal .legal-cta {
+  margin-top: 20px;
+}
+
+.legal .legal-cta .btn-primary,
+.legal .legal-cta .btn-primary:hover {
+  color: #fff;
+  text-decoration: none;
+}
+
+.legal h3 {
+  margin: 24px 0 8px;
+}
+
+.product-body p a {
+  text-decoration: underline;
+}
