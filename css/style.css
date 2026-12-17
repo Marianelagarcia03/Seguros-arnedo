@@ -5201,3 +5201,39 @@ a.channel-card:hover {
     grid-column: 1 / -1;
   }
 }
+
+/* Tablas que en el celular se leen como fichas, sin desplazarse al costado */
+@media (max-width: 640px) {
+  .data-table--stack {
+    min-width: 0;
+  }
+
+  .data-table--stack thead {
+    display: none;
+  }
+
+  .data-table--stack tbody,
+  .data-table--stack tr,
+  .data-table--stack td {
+    display: block;
+  }
+
+  .data-table--stack tr {
+    padding: 14px 16px;
+    border-bottom: 1px solid rgba(15, 45, 60, .14);
+  }
+
+  .data-table--stack tr:last-child {
+    border-bottom: 0;
+  }
+
+  .data-table--stack td {
+    padding: 3px 0;
+    border: 0;
+  }
+
+  .data-table--stack td[data-label]::before {
+    content: attr(data-label) ": ";
+    font-weight: 700;
+  }
+}
