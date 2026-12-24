@@ -443,9 +443,22 @@
     });
     return t;
   }
+  // Primer campo con error según el orden en que se ve en la página
+  function errorFields() {
+    return Array.prototype.filter.call(form.querySelectorAll(".has-error"), function (f) { return !isHidden(f); });
+  }
+  function firstError() {
+    var f = errorFields()[0];
+    return f ? f.querySelector("input, select, textarea") : null;
+  }
+  function errorSummary() {
+    var n = errorFields().length;
+    return n === 1 ? "Te falta completar o corregir 1 dato. Está marcado en rojo."
+                   : "Te falta completar o corregir " + n + " datos. Están marcados en rojo.";
+  }
   function validate() {
-    var first = null;
-    function fail(el, msg) { setError(el, msg); if (msg && !first) first = el; }
+    var bad = null;
+    function fail(el, msg) { setError(el, msg); if (msg && !bad) bad = el; }
 
     form.querySelectorAll("fieldset.choice").forEach(function (fs) {
       var any = fs.querySelector("input");
@@ -495,7 +508,7 @@
     }
     var consent = form.elements.consentimiento;
     fail(consent, consent.checked ? "" : "Necesitamos tu autorización para gestionar la denuncia.");
-    return first;
+    return bad && (firstError() || bad);
   }
 
   form.addEventListener("input", function (e) {
@@ -565,7 +578,7 @@
       if (el && el.length && !el.tagName) el = el[0];
       if (el) { setError(el, errors[name]); if (!first) first = el; }
     });
-    return first;
+    return first && (firstError() || first);
   }
   function focusError(el) {
     try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
@@ -579,7 +592,7 @@
     Promise.all(pending).then(function () {
       var bad = validate();
       if (bad) {
-        showStatus("Revisá los campos marcados en rojo antes de enviar.");
+        showStatus(errorFields().length ? errorSummary() : "Revisá los campos marcados en rojo antes de enviar.");
         focusError(bad);
         return;
       }
