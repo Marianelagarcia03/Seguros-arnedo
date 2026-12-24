@@ -194,9 +194,21 @@
     if (type === "int" && parseInt(v.replace(/\./g, ""), 10) < 1) return "Tiene que ser 1 o más.";
     return "";
   }
+  // Primer campo con error según el orden en que se ve en la página
+  function errorFields() {
+    return Array.prototype.filter.call(form.querySelectorAll(".has-error"), function (f) { return !isHidden(f); });
+  }
+  function firstError() {
+    var f = errorFields()[0];
+    return f ? f.querySelector("input, select, textarea") : null;
+  }
+  function errorSummary() {
+    var n = errorFields().length;
+    return n === 1 ? "Te falta completar o corregir 1 dato. Está marcado en rojo."
+                   : "Te falta completar o corregir " + n + " datos. Están marcados en rojo.";
+  }
   function validate() {
-    var first = null;
-    function fail(el, msg) { setError(el, msg); if (msg && !first) first = el; }
+    function fail(el, msg) { setError(el, msg); }
 
     form.querySelectorAll("fieldset.choice[data-choice]").forEach(function (fs) {
       var any = fs.querySelector("input");
@@ -237,7 +249,7 @@
         }
       });
     }
-    return first;
+    return firstError();
   }
 
   /* ---------- Datos a enviar ---------- */
@@ -373,7 +385,6 @@
     form.setAttribute("aria-busy", on ? "true" : "false");
   }
   function applyServerErrors(errors) {
-    var first = null;
     Object.keys(errors || {}).forEach(function (name) {
       var el = form.elements[name];
       var m = /^viajero(\d+)_(\w+)$/.exec(name);
@@ -382,9 +393,9 @@
         el = item && item.querySelector("[data-key='" + m[2] + "']");
       }
       if (el && el.length && !el.tagName) el = el[0];
-      if (el) { setError(el, errors[name]); if (!first) first = el; }
+      if (el) setError(el, errors[name]);
     });
-    return first;
+    return firstError();
   }
   function focusError(el) {
     try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
@@ -398,7 +409,7 @@
     waAlt.hidden = true;
     var bad = validate();
     if (bad) {
-      showStatus("Revisá los campos marcados en rojo antes de enviar.");
+      showStatus(errorSummary());
       focusError(bad);
       return;
     }
