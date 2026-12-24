@@ -56,7 +56,14 @@
   // Reseñas reales copiadas de Google (textuales, con el nombre como figura allí).
   // Ejemplo: { nombre: "María P.", estrellas: 5, fecha: "noviembre 2026", texto: "..." }
   // Si la lista está vacía, solo se muestra el botón para dejar una reseña.
-  var REVIEWS = [];
+  var REVIEWS = [
+    { nombre: "Matias Trigueros", fecha: "noviembre 2026", estrellas: 5, texto: "Excelente persona y muy profesional. Tengo la flota de toda la familia asegurada con el siempre resolviendo cada inconveniente. Muy recomendable!!" },
+    { nombre: "Santiago Garcia", fecha: "noviembre 2026", estrellas: 5, texto: "Tengo mi seguro de automóvil con \"Seguros Arnedo.com\"! Desde hace mucho tiempo! Porque siempre tienen la mejor opción en el mercado y además me solucionan cualquier inconveniente! que pueda tener! Son responsables y comprometidos con el cliente!!" },
+    { nombre: "Franco Carrizo", fecha: "noviembre 2026", estrellas: 5, texto: "Es increíble el trato profesional que brindan, soy asegurado de hace años y ahora toda mi familia y círculo cercano está con la productora está, además la cotización y cobertura ante los siniestros es la mejor del mercado sin dudas! Cuando la gente hace bien su trabajo se ve reflejado en el crecimiento que tienen, los felicito por el servicio brindado" },
+    { nombre: "Gabriel Urquiza", fecha: "diciembre 2026", estrellas: 5, texto: "buena atención y lo más importante siempre disponible" },
+    { nombre: "agus chabri", fecha: "diciembre 2026", estrellas: 5, texto: "Totalmente confiable, mucho profesionalismo y resolución rapida" },
+    { nombre: "Maximiliano Cordoba", fecha: "noviembre 2026", estrellas: 5, texto: "Excelente servicio y atención. Respondieron todas mis inquietudes con mucha claridad y amabilidad. Muy recomendable" }
+  ];
 
   /* ---------- Medición (GA4) ---------- */
   function track(name, params) {
