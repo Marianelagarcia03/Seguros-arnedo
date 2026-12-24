@@ -5256,3 +5256,24 @@ a.channel-card:hover {
 .product-body p a {
   text-decoration: underline;
 }
+
+/* Tabla de montos: entra completa en celulares, sin deslizar */
+.data-table--montos {
+  min-width: 0;
+}
+
+.data-table--montos td + td {
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .data-table--montos th,
+  .data-table--montos td {
+    padding: 0.7rem 0.55rem;
+    font-size: 0.875rem;
+  }
+
+  .data-table--montos td + td {
+    white-space: normal;
+  }
+}
