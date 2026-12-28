@@ -212,3 +212,10 @@ comprobar la sesión) y los estilos `pr-*` al final de `css/panel.css`.
   pueden quitar, solo desactivar.
 - **Exportar** a Excel (CSV con «;»): productores (una fila por solicitud) o gestiones (una fila por aseguradora).
 - El **Respaldo** del panel incluye también las solicitudes de productores (con los datos cifrados, como se guardan).
+
+## Panel: documentación adjunta
+
+En la ficha de cada consulta, siniestro, respuesta y productor hay una tarjeta «Documentación adjunta» para subir
+archivos propios (PDF, fotos, Word o Excel, hasta 4 MB cada uno y 40 por caso). Código: `js/admin-documentos.js` (pantalla)
+y `netlify/lib/documentos.mjs` (API `/api/admin/documentos/<sección>/<id>`). Se guardan en el mismo almacenamiento privado
+(`docs/…` y `docmeta/…`) y se borran junto con el caso. El respaldo descargable del panel no incluye los archivos.

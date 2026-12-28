@@ -12,6 +12,7 @@ import { indexEntry } from "./api-publica.mjs";
 import { handlePanel as handleProductores, respaldoProductores } from "../productores/panel.mjs";
 import { ESTADOS_CONSULTA, actualizarConsulta, borrarConsulta } from "../consultas.mjs";
 import { ESTADOS_SINIESTRO, actualizarSiniestro, borrarSiniestro } from "../siniestros.mjs";
+import { handleDocumentos, borrarDocumentos } from "../documentos.mjs";
 
 const ID_RE = /^[A-Za-z0-9_-]{8,40}$/;
 const newSlug = () => randomId(16); // 22 caracteres aleatorios: imposible de adivinar
@@ -163,6 +164,9 @@ export async function handle(req, env = process.env, fetchImpl = fetch) {
   // ---------- Organización de Productores ----------
   if (parts[0] === "productores") return handleProductores(req, env, store, parts.slice(1), session, url);
 
+  // ---------- Documentación adjunta desde el panel ----------
+  if (parts[0] === "documentos") return handleDocumentos(req, store, parts.slice(1), session, url);
+
   // ---------- Datos de referencia para el editor ----------
   if (parts[0] === "catalogo" && m === "GET") {
     return json({ ok: true, ramos: RAMOS, estados: ESTADOS, estadosConsulta: ESTADOS_CONSULTA, estadosSiniestro: ESTADOS_SINIESTRO, tipos: TIPOS, ilustraciones: ILUSTRACIONES, plantillas: Object.keys(PLANTILLAS) });
@@ -257,6 +261,7 @@ export async function handle(req, env = process.env, fetchImpl = fetch) {
       return json({ ok: true, consulta: r.consulta });
     }
     if (!accion && m === "DELETE") {
+      await borrarDocumentos(store, "consultas", id);
       await borrarConsulta(store, id);
       return json({ ok: true });
     }
@@ -300,6 +305,7 @@ export async function handle(req, env = process.env, fetchImpl = fetch) {
       });
     }
     if (!accion && m === "DELETE") {
+      await borrarDocumentos(store, "siniestros", id);
       await borrarSiniestro(store, id);
       return json({ ok: true });
     }
@@ -377,6 +383,7 @@ export async function handle(req, env = process.env, fetchImpl = fetch) {
       });
     }
     if (!accion && m === "DELETE") {
+      await borrarDocumentos(store, "respuestas", sub.id);
       for (const k of await store.list(`files/${sub.id}/`)) await store.del(k);
       for (const k of await store.list(`filemeta/${sub.id}/`)) await store.del(k);
       await store.del("subidx/" + sub.id);

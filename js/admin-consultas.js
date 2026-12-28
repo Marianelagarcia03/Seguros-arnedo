@@ -132,7 +132,7 @@
         '<p class="ad-muted">' + esc(c.seguro) + " · " + esc(c.ref) + " · Recibida el " + esc(p.fecha(c.createdAt)) + "</p></div>" +
         '<div class="ad-head-actions"><button class="btn btn-outline btn-sm" type="button" id="cd-copiar">Copiar datos</button></div></div>' +
         '<div class="ad-detail"><div class="ad-detail-main"><section class="ad-card"><h2 class="ad-h2">Datos de la solicitud</h2><pre class="cs-pre">' + esc(c.detalle) + "</pre>" +
-        (c.origen ? '<p class="ad-muted ad-small">' + esc(c.origen) + "</p>" : "") + "</section></div>" +
+        (c.origen ? '<p class="ad-muted ad-small">' + esc(c.origen) + "</p>" : "") + '</section><section class="ad-card" id="ad-docs"></section></div>' +
         '<aside class="ad-detail-side"><section class="ad-card"><h2 class="ad-h2">Responder</h2>' +
         (wa ? '<a class="btn btn-whatsapp btn-sm btn-block" id="cd-wa" href="' + esc(wa) + '" target="_blank" rel="noopener">Responder por WhatsApp</a><p class="ad-muted ad-small">Abre WhatsApp con un saludo ya escrito. Lo podés cambiar antes de enviarlo.</p>' : "") +
         (c.email ? '<a class="ad-btn" href="mailto:' + esc(c.email) + "?subject=" + encodeURIComponent("Tu cotización " + c.ref + " · SegurosArnedo.com") + '">Responder por correo</a>' : "") +
@@ -147,6 +147,7 @@
         '<section class="ad-card ad-danger-zone"><h2 class="ad-h2">Eliminar</h2><button class="ad-btn ad-btn--danger" type="button" id="cd-borrar">Eliminar consulta</button>' +
         '<p class="ad-muted ad-small">Se borra solo del panel. El correo y la planilla de registro no se tocan.</p></section></aside></div>';
 
+      window.JMADocumentos.mount($("ad-docs"), "consultas", c.id);
       p.app.querySelectorAll("[data-dias]").forEach(function (b) {
         b.addEventListener("click", function () { var d = b.getAttribute("data-dias"); $("cd-seg").value = d ? sumarDias(+d) : ""; });
       });

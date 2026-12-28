@@ -1800,3 +1800,76 @@ a.ad-tr:hover {
     order: -1;
   }
 }
+
+/* ---------- Documentación adjunta (js/admin-documentos.js) ---------- */
+.dc-items {
+  list-style: none;
+  margin: 0 0 0.9rem;
+  padding: 0;
+}
+
+.dc-items li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.dc-ext {
+  flex: 0 0 3.2rem;
+  padding: 0.35rem 0;
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-sm);
+  color: var(--c-aqua);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-align: center;
+}
+
+.dc-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dc-info a {
+  display: block;
+  color: var(--c-cream);
+  overflow-wrap: anywhere;
+}
+
+.dc-info small {
+  color: var(--c-muted);
+}
+
+.dc-drop {
+  display: block;
+  padding: 1rem;
+  border: 1px dashed var(--c-aqua);
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+}
+
+.dc-drop b {
+  display: block;
+  color: var(--c-aqua);
+}
+
+.dc-drop span {
+  color: var(--c-muted);
+  font-size: var(--fs-xs);
+}
+
+.dc-drop:hover,
+.dc-drop.is-over,
+.dc-drop:focus-within {
+  background: rgba(255, 255, 255, 0.05);
+  outline: 2px solid var(--c-aqua);
+}
+
+.dc-msg p {
+  margin: 0.6rem 0 0;
+  color: var(--c-danger);
+  font-size: var(--fs-sm);
+}

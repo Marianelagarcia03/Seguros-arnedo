@@ -2,6 +2,7 @@
 // Lo llama api-panel.mjs después de comprobar la sesión. Todo queda en el
 // historial de cada solicitud con fecha y usuario.
 
+import { borrarDocumentos } from "../documentos.mjs";
 import { getMany } from "../formularios/store.mjs";
 import { json, encrypt, decrypt } from "../formularios/seguridad.mjs";
 import { ESTADOS, TIPOS, leerAseguradoras, validate, indexDe } from "./core.mjs";
@@ -272,6 +273,7 @@ export async function handlePanel(req, env, store, parts, session, url) {
   }
 
   if (!accion && m === "DELETE") {
+    await borrarDocumentos(store, "productores", sol.id);
     for (const k of await store.list(`prod/files/${sol.id}/`)) await store.del(k);
     await store.del("prod/idx/" + sol.id);
     await store.del("prod/sol/" + sol.id);
