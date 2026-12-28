@@ -90,8 +90,10 @@ export async function getStore(env = process.env) {
   if (env.BLOBS_LOCAL_DIR) {
     cached = fileStore(env.BLOBS_LOCAL_DIR);
   } else {
+    // No se guarda en memoria: Netlify entrega a cada pedido un token que vence,
+    // y una conexión reutilizada deja de funcionar («Token expired», error 502).
     const { getStore: netlifyGetStore } = await import("@netlify/blobs");
-    cached = blobsStore(netlifyGetStore({ name: STORE_NAME, consistency: "strong" }));
+    return blobsStore(netlifyGetStore({ name: STORE_NAME, consistency: "strong" }));
   }
   return cached;
 }
