@@ -93,7 +93,7 @@
         ((s.files || []).length ? '<button class="btn btn-primary btn-sm" type="button" id="sd-zip">Descargar fotos (.zip)</button>' : "") + "</div></div>" +
         '<div class="ad-detail sn-detail"><div class="ad-detail-main">' +
         ((s.files || []).length ? '<section class="ad-card"><h2 class="ad-h2">Fotos</h2>' + fotos + "</section>" : "") +
-        '<section class="ad-card"><h2 class="ad-h2">Denuncia del asegurado</h2><pre class="cs-pre">' + esc(s.detalle) + "</pre></section></div>" +
+        '<section class="ad-card"><h2 class="ad-h2">Denuncia del asegurado</h2><pre class="cs-pre">' + esc(s.detalle) + '</pre></section><section class="ad-card" id="ad-docs"></section></div>' +
         '<aside class="ad-detail-side">' +
         '<section class="ad-card"><h2 class="ad-h2">Estado del caso</h2>' +
         '<label class="ad-f">Estado<select id="sd-estado">' + ESTADOS.map(function (e) { return '<option value="' + e.id + '"' + (s.estado === e.id ? " selected" : "") + ">" + esc(e.label) + "</option>"; }).join("") + "</select></label>" +
@@ -111,6 +111,8 @@
         (s.email ? '<a class="ad-btn" href="mailto:' + esc(s.email) + "?subject=" + encodeURIComponent("Tu siniestro " + s.ref + " · SegurosArnedo.com") + '">Correo</a>' : "") + "</div></section>" +
         '<section class="ad-card ad-danger-zone"><h2 class="ad-h2">Eliminar</h2><button class="ad-btn ad-btn--danger" type="button" id="sd-borrar">Eliminar siniestro</button>' +
         '<p class="ad-muted ad-small">Se borran del panel los datos y las fotos. El correo y la planilla no se tocan. Antes de eliminar, verificá los plazos de conservación de documentación que te corresponden como productor.</p></section></aside></div>';
+
+      window.JMADocumentos.mount($("ad-docs"), "siniestros", s.id);
 
       function faltan() { return CL.filter(function (x) { return !x.ok; }); }
       function mensaje() {

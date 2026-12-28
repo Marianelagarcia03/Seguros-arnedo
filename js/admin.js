@@ -502,7 +502,7 @@
 
       app.innerHTML = '<div class="ad-head"><div><a class="ad-back" href="#/respuestas">← Respuestas</a><h1 class="ad-h1">' + esc(s.summary.nombre || "Solicitud") + '</h1><p class="ad-muted">' + esc(s.formTitle) + " · " + esc(s.ref) + " · Recibida el " + esc(fecha(s.createdAt)) + "</p></div>" +
         '<div class="ad-head-actions">' + (allFiles.length ? '<button class="btn btn-primary btn-sm" type="button" id="d-zip">Descargar todos los archivos (.zip)</button>' : "") + "</div></div>" +
-        '<div class="ad-detail"><div class="ad-detail-main">' + blocks + "</div>" +
+        '<div class="ad-detail"><div class="ad-detail-main">' + blocks + '<section class="ad-card" id="ad-docs"></section></div>' +
         '<aside class="ad-detail-side"><section class="ad-card"><h2 class="ad-h2">Seguimiento</h2>' +
         '<label class="ad-f">Estado<select id="d-estado">' + CAT.estados.map(function (e) { return '<option value="' + e.id + '"' + (s.status === e.id ? " selected" : "") + ">" + esc(e.label) + "</option>"; }).join("") + "</select></label>" +
         '<label class="ad-f">Nota interna <span class="opt">(solo la ves vos)</span><textarea id="d-nota" rows="3">' + esc(s.nota || "") + "</textarea></label>" +
@@ -513,6 +513,7 @@
         (s.cifrados.length ? '<button class="ad-btn ad-btn--danger" type="button" id="d-borrar-pago">Eliminar datos de pago</button><p class="ad-muted ad-small">Borra el CBU o la tarjeta y deja el resto de la solicitud. Útil una vez emitida la póliza.</p>' : "") +
         '<button class="ad-btn ad-btn--danger" type="button" id="d-borrar">Eliminar solicitud</button><p class="ad-muted ad-small">Antes de eliminar, verificá los plazos de conservación de documentación que te corresponden como productor.</p></section></aside></div>';
 
+      window.JMADocumentos.mount($("ad-docs"), "respuestas", s.id);
       $("d-guardar").addEventListener("click", function () {
         api("POST", "/respuestas/" + s.id + "/estado", { estado: $("d-estado").value, nota: $("d-nota").value }).then(function (r) { if (r.ok) { toast("Guardado."); viewRespuesta(s.id); } else toast(r.error, true); }).catch(function () {});
       });

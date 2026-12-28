@@ -171,7 +171,7 @@
           (libres.length ? '<div class="pr-add"><label class="ad-f">Agregar aseguradora<select id="g-nueva"><option value="">Elegí una…</option>' + libres.map(function (a) { return '<option value="' + esc(a.id) + '">' + esc(a.nombre) + "</option>"; }).join("") + '</select></label><button class="ad-btn" type="button" id="g-agregar">Agregar</button></div>' : "") +
           "</section>") +
         (archivos ? '<section class="ad-card"><h2 class="ad-h2">Documentación</h2><ul class="pr-files">' + archivos + "</ul></section>" : "") +
-        "</div>" +
+        '<section class="ad-card" id="ad-docs"></section></div>' +
         '<aside class="ad-detail-side">' +
         '<section class="ad-card"><h2 class="ad-h2">Estado general</h2><label class="ad-f"><span class="visually-hidden">Estado general</span><select id="s-estado">' + opcionesEstado(s.estado) + '</select></label><button class="btn btn-primary btn-sm btn-block" type="button" id="s-guardar">Guardar estado</button>' +
         '<p class="ad-muted ad-small">Habilitadas: ' + (gs.filter(function (g) { return g.estado === "aprobada"; }).map(function (g) { return esc(g.nombre) + (g.codigo ? " (" + esc(g.codigo) + ")" : ""); }).join(", ") || "ninguna todavía") + ".</p></section>" +
@@ -182,6 +182,7 @@
         '<section class="ad-card ad-danger-zone"><h2 class="ad-h2">Eliminar</h2><button class="ad-btn ad-btn--danger" type="button" id="s-borrar">Eliminar solicitud</button><p class="ad-muted ad-small">Borra la solicitud, sus datos y sus archivos. Antes de eliminar, exportá lo que necesites conservar.</p></section>' +
         "</aside></div>";
 
+      window.JMADocumentos.mount($("ad-docs"), "productores", s.id);
       $("s-guardar").addEventListener("click", function () {
         P().api("POST", "/productores/" + s.id + "/estado", { estado: $("s-estado").value }).then(function (r) { if (r.ok) { P().toast("Estado guardado."); viewFicha(s.id); } else P().toast(r.error, true); }).catch(function () {});
       });
