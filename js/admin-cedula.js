@@ -35,13 +35,13 @@
     function dibujar(c) {
       var n = Object.keys(c.datos).length;
       var texto = c.confirmado ? "Leídos de la cédula y revisados por vos."
-        : n ? "Leídos automáticamente de la foto de la cédula. <b>Comparalos con la foto antes de emitir</b>: los marcados en amarillo son los más dudosos."
+        : n ? "Leídos de la cédula. <b>Comparalos con la foto antes de emitir</b>, sobre todo los marcados en amarillo."
         : "No se pudieron leer los datos: la foto puede estar borrosa o cortada. Podés completarlos a mano o pedir otra foto.";
       box.innerHTML = cabecera(texto) + '<div class="cd-wrap"><a class="cd-foto" href="' + src + '" target="_blank" rel="noopener" title="Abrir la foto en grande"><img src="' + src + '" alt="Cédula del vehículo, frente"></a>' +
         '<form class="cd-campos" autocomplete="off">' + L.CAMPOS.map(function (f) {
           var v = c.datos[f.id] || "", rev = !c.confirmado && c.revisar.indexOf(f.id) >= 0;
-          return '<div class="cd-campo' + (rev ? " is-revisar" : "") + '"><label for="cd-' + f.id + '">' + esc(f.label) + (rev ? " <em>revisar</em>" : "") + '</label><div><input id="cd-' + f.id + '" name="' + f.id + '" maxlength="90" spellcheck="false" placeholder="No se leyó" value="' + esc(v) + '"><button type="button" class="ad-btn ad-btn--sm" data-cd="' + f.id + '" aria-label="Copiar ' + esc(f.label) + '">Copiar</button></div></div>';
-        }).join("") + '<div class="cd-acciones"><button type="submit" class="btn btn-primary btn-sm">Guardar datos revisados</button><button type="button" class="ad-btn" data-todo>Copiar todo</button>' + (legible ? '<button type="button" class="ad-btn" data-releer>Volver a leer</button>' : "") + "</div></form></div>";
+          return '<div class="cd-campo' + (rev ? " is-revisar" : "") + '"><label for="cd-' + f.id + '">' + esc(f.label) + (rev ? " <em>revisar</em>" : "") + '</label><button type="button" class="cd-copiar" data-cd="' + f.id + '" aria-label="Copiar ' + esc(f.label) + '">Copiar</button><input id="cd-' + f.id + '" name="' + f.id + '" maxlength="90" spellcheck="false" placeholder="No se leyó" value="' + esc(v) + '"></div>';
+        }).join("") + '<div class="cd-acciones"><button type="submit" class="btn btn-primary btn-sm">Guardar revisados</button><button type="button" class="ad-btn ad-btn--sm" data-todo>Copiar todo</button>' + (legible ? '<button type="button" class="ad-btn ad-btn--sm" data-releer>Volver a leer</button>' : "") + "</div></form></div>";
 
       var form = box.querySelector("form");
       function valores() { var o = {}; L.CAMPOS.forEach(function (f) { o[f.id] = form.elements[f.id].value.trim(); }); return o; }

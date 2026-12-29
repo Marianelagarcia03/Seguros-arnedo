@@ -5,11 +5,11 @@
 (function (root) {
   "use strict";
 
+  // Datos que se muestran. Tipo, año, titular y documento se reconocen igual
+  // al leer, para no mezclarlos con estos, pero no se muestran ni se guardan.
   var CAMPOS = [
-    { id: "dominio", label: "Patente (dominio)" }, { id: "marca", label: "Marca" }, { id: "modelo", label: "Modelo" },
-    { id: "tipo", label: "Tipo" }, { id: "anio", label: "Año" }, { id: "motor", label: "N.º de motor" },
-    { id: "chasis", label: "N.º de chasis" }, { id: "uso", label: "Uso" }, { id: "titular", label: "Titular" },
-    { id: "documento", label: "DNI / CUIT del titular" }
+    { id: "dominio", label: "Patente" }, { id: "marca", label: "Marca" }, { id: "modelo", label: "Modelo" },
+    { id: "motor", label: "N.º de motor" }, { id: "chasis", label: "N.º de chasis" }, { id: "uso", label: "Uso" }
   ];
 
   var MARCAS = ("ALFA ROMEO|AUDI|BAIC|BAJAJ|BENELLI|BMW|BYD|CHERY|CHEVROLET|CHRYSLER|CITROEN|CORVEN|DAEWOO|DAIHATSU|DODGE|DS|FIAT|FORD|FOTON|GEELY|GILERA|GREAT WALL|GUERRERO|GWM|HARLEY DAVIDSON|HAVAL|HERO|HONDA|HYUNDAI|ISUZU|IVECO|JAC|JAGUAR|JEEP|JETOUR|KAWASAKI|KELLER|KIA|KTM|KYMCO|LAND ROVER|LEXUS|LIFAN|MAZDA|MERCEDES BENZ|MINI|MITSUBISHI|MONDIAL|MOTOMEL|NISSAN|PEUGEOT|PIAGGIO|PORSCHE|RAM|RENAULT|ROVER|ROYAL ENFIELD|SCANIA|SEAT|SMART|SSANGYONG|SUBARU|SUZUKI|SYM|TOYOTA|TRIUMPH|TVS|VESPA|VOLKSWAGEN|VOLVO|YAMAHA|ZANELLA|ZONGSHEN").split("|");
