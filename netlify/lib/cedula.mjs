@@ -2,7 +2,7 @@
 // La lectura se hace en el navegador del panel; acá solo se validan y guardan
 // en la respuesta: sub.cedula = { fileId, datos, revisar, confirmado, at }.
 
-export const CAMPOS_CEDULA = ["dominio", "marca", "modelo", "tipo", "anio", "motor", "chasis", "uso", "titular", "documento"];
+export const CAMPOS_CEDULA = ["dominio", "marca", "modelo", "motor", "chasis", "uso"];
 
 export function normalizarCedula(sub, b) {
   const fotos = Object.values(sub.files || {}).flat().map((f) => f.id);
