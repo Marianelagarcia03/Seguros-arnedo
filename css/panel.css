@@ -1873,3 +1873,19 @@ a.ad-tr:hover {
   color: var(--c-danger);
   font-size: var(--fs-sm);
 }
+
+/* ---------- Datos del vehículo leídos de la cédula ---------- */
+.cd-wrap { display: grid; gap: 1rem; margin-top: 0.75rem; }
+.cd-foto img { display: block; width: 100%; max-height: 260px; object-fit: contain; background: rgba(255, 255, 255, 0.05); border-radius: 10px; }
+.cd-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 0.75rem 1rem; }
+.cd-campo label { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 600; }
+.cd-campo em { padding: 0.05rem 0.4rem; border-radius: 99px; background: #f6dfa8; color: #5c4306; font-size: 0.75rem; font-style: normal; }
+.cd-campo > div { display: flex; gap: 0.4rem; }
+.cd-campo input { flex: 1; min-width: 0; padding: 0.5rem 0.65rem; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit; font-size: 1rem; }
+.cd-campo input::placeholder { color: inherit; opacity: 0.55; }
+.cd-campo.is-revisar input { border-color: #e8b866; background: rgba(232, 184, 102, 0.14); }
+.cd-acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; grid-column: 1 / -1; }
+.cd-estado { display: flex; gap: 0.6rem; align-items: center; margin: 0.75rem 0 0; }
+.cd-giro { width: 18px; height: 18px; border: 3px solid rgba(255, 255, 255, 0.25); border-top-color: #1d8077; border-radius: 50%; animation: cd-giro 0.9s linear infinite; }
+@keyframes cd-giro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cd-giro { animation-duration: 3s; } }
