@@ -482,7 +482,8 @@
       var s = j.respuesta, files = s.files || {};
       var fileUrl = function (fid, ver) { return "/api/admin/respuestas/" + encodeURIComponent(s.id) + "/archivo/" + encodeURIComponent(fid) + (ver ? "?ver=1" : ""); };
       var allFiles = [];
-      var blocks = (s.campos || []).map(function (sec) {
+      var ced = window.JMACedula.buscar(s), cedTras = window.JMACedula.seccionTomador(s);
+      var blocks = (s.campos || []).map(function (sec, si) {
         var rows = sec.fields.map(function (f) {
           if (!(f.id in s.data)) return "";
           var v = s.data[f.id];
@@ -497,7 +498,7 @@
           var sens = s.cifrados.indexOf(f.id) >= 0;
           return '<div class="ad-dt"><span>' + esc(f.label) + '</span><b' + (sens ? ' class="ad-sens" data-campo="' + esc(f.id) + '"' : "") + ">" + esc(f.type === "date" ? v.split("-").reverse().join("/") : v) + (sens ? ' <button type="button" class="ad-btn ad-btn--sm" data-reveal="' + esc(f.id) + '">Mostrar completo</button>' : "") + "</b></div>";
         }).join("");
-        return rows ? '<section class="ad-card"><h2 class="ad-h2">' + esc(sec.title) + "</h2>" + rows + "</section>" : "";
+        return (rows ? '<section class="ad-card"><h2 class="ad-h2">' + esc(sec.title) + "</h2>" + rows + "</section>" : "") + (ced && si === cedTras ? '<section class="ad-card" id="ad-cedula"></section>' : "");
       }).join("");
 
       app.innerHTML = '<div class="ad-head"><div><a class="ad-back" href="#/respuestas">← Respuestas</a><h1 class="ad-h1">' + esc(s.summary.nombre || "Solicitud") + '</h1><p class="ad-muted">' + esc(s.formTitle) + " · " + esc(s.ref) + " · Recibida el " + esc(fecha(s.createdAt)) + "</p></div>" +
@@ -514,6 +515,7 @@
         '<button class="ad-btn ad-btn--danger" type="button" id="d-borrar">Eliminar solicitud</button><p class="ad-muted ad-small">Antes de eliminar, verificá los plazos de conservación de documentación que te corresponden como productor.</p></section></aside></div>';
 
       window.JMADocumentos.mount($("ad-docs"), "respuestas", s.id);
+      if (ced) window.JMACedula.mount($("ad-cedula"), s, ced, fileUrl(ced.id, true));
       $("d-guardar").addEventListener("click", function () {
         api("POST", "/respuestas/" + s.id + "/estado", { estado: $("d-estado").value, nota: $("d-nota").value }).then(function (r) { if (r.ok) { toast("Guardado."); viewRespuesta(s.id); } else toast(r.error, true); }).catch(function () {});
       });

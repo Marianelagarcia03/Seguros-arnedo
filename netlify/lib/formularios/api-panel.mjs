@@ -13,6 +13,7 @@ import { handlePanel as handleProductores, respaldoProductores } from "../produc
 import { ESTADOS_CONSULTA, actualizarConsulta, borrarConsulta } from "../consultas.mjs";
 import { ESTADOS_SINIESTRO, actualizarSiniestro, borrarSiniestro } from "../siniestros.mjs";
 import { handleDocumentos, borrarDocumentos } from "../documentos.mjs";
+import { normalizarCedula } from "../cedula.mjs";
 
 const ID_RE = /^[A-Za-z0-9_-]{8,40}$/;
 const newSlug = () => randomId(16); // 22 caracteres aleatorios: imposible de adivinar
@@ -343,6 +344,16 @@ export async function handle(req, env = process.env, fetchImpl = fetch) {
       if (b.nota !== undefined) sub.nota = String(b.nota).slice(0, 2000);
       await saveSub(store, sub);
       return json({ ok: true });
+    }
+    if (accion === "cedula" && m === "POST") {
+      let b = {};
+      try { b = await req.json(); } catch {}
+      const r = normalizarCedula(sub, b);
+      if (r.error) return json({ ok: false, error: r.error }, 400);
+      sub.cedula = r.cedula;
+      sub.log.push({ at: r.cedula.at, accion: r.cedula.confirmado ? "Datos del vehículo revisados" : "Cédula leída automáticamente" });
+      await saveSub(store, sub);
+      return json({ ok: true, cedula: r.cedula });
     }
     if (accion === "revelar" && m === "POST") {
       let b = {};
