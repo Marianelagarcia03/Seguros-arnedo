@@ -1936,3 +1936,16 @@ a.ad-tr.ad-tr--denuncia:hover {
 .ad-form.ad-form--denuncia {
   border-color: #e63946;
 }
+
+/* Respuestas ya emitidas en verde, igual que los siniestros ya denunciados */
+.ad-tr.ad-tr--emitido {
+  background: rgba(63, 191, 152, 0.14);
+  box-shadow: inset 5px 0 0 #3fbf98;
+}
+a.ad-tr.ad-tr--emitido:hover {
+  background: rgba(63, 191, 152, 0.24);
+}
+.ad-tr--emitido .ad-status--emitido {
+  color: #fff;
+  background: #1d7a5a;
+}
