@@ -229,10 +229,14 @@
     }).catch(function () {});
   }
 
+  // Las denuncias de siniestro van en rojo para no mezclarlas con las altas (se reconocen por el título del formulario)
+  function esDenuncia(titulo) { return /denuncia|siniestro/i.test(titulo || ""); }
+  var CHIP_DENUNCIA = '<span class="ad-chip ad-chip--denuncia">Denuncia</span>';
+
   function cardForm(f) {
     var url = publicUrl(f.slug);
-    return '<article class="ad-card ad-form' + (f.active ? "" : " is-off") + '" data-id="' + esc(f.id) + '">' +
-      '<div class="ad-form-top"><span class="ad-chip">' + esc(f.ramo) + '</span>' +
+    return '<article class="ad-card ad-form' + (f.active ? "" : " is-off") + (esDenuncia(f.title) ? " ad-form--denuncia" : "") + '" data-id="' + esc(f.id) + '">' +
+      '<div class="ad-form-top"><span class="ad-chip' + (esDenuncia(f.title) ? " ad-chip--denuncia" : "") + '">' + (esDenuncia(f.title) ? "Denuncia · " : "") + esc(f.ramo) + '</span>' +
       '<label class="ad-switch" title="Activar o desactivar"><input type="checkbox" data-toggle="' + esc(f.id) + '"' + (f.active ? " checked" : "") + '><span></span><b>' + (f.active ? "Activo" : "Inactivo") + "</b></label></div>" +
       '<h2 class="ad-h2">' + esc(f.title) + "</h2>" +
       '<p class="ad-muted ad-small"><a href="#/respuestas?formulario=' + esc(f.id) + '">' + f.respuestas + (f.respuestas === 1 ? " respuesta" : " respuestas") + "</a> · Editado " + esc(fecha(f.updatedAt)) + "</p>" +
@@ -461,7 +465,8 @@
         });
         $("r-list").innerHTML = rows.length ? '<div class="ad-table" role="table" aria-label="Respuestas"><div class="ad-tr ad-th" role="row"><span role="columnheader">Cliente</span><span role="columnheader">DNI</span><span role="columnheader">Formulario</span><span role="columnheader">Recibida</span><span role="columnheader">Estado</span></div>' +
           rows.map(function (s) {
-            return '<a class="ad-tr" role="row" href="#/respuestas/' + esc(s.id) + '"><span role="cell" class="ad-name">' + esc(s.nombre || "(sin nombre)") + '<small>' + esc(s.ref) + '</small></span><span role="cell">' + esc(s.dni || "—") + '</span><span role="cell">' + esc(s.ramo) + "<small>" + esc(s.formTitle) + '</small></span><span role="cell">' + esc(fecha(s.createdAt)) + '</span><span role="cell"><span class="ad-status ad-status--' + esc(s.status) + '">' + esc(estadoLabel(s.status)) + "</span></span></a>";
+            var den = esDenuncia(s.formTitle);
+            return '<a class="ad-tr' + (den ? " ad-tr--denuncia" : "") + '" role="row" href="#/respuestas/' + esc(s.id) + '"><span role="cell" class="ad-name">' + esc(s.nombre || "(sin nombre)") + (den ? " " + CHIP_DENUNCIA : "") + '<small>' + esc(s.ref) + '</small></span><span role="cell">' + esc(s.dni || "—") + '</span><span role="cell">' + esc(s.ramo) + "<small>" + esc(s.formTitle) + '</small></span><span role="cell">' + esc(fecha(s.createdAt)) + '</span><span role="cell"><span class="ad-status ad-status--' + esc(s.status) + '">' + esc(estadoLabel(s.status)) + "</span></span></a>";
           }).join("") + "</div>" : '<div class="ad-card"><p class="ad-muted">' + (all.length ? "No hay respuestas con esos filtros." : "Todavía no llegó ninguna respuesta.") + "</p></div>";
       }
       ["r-form", "r-estado"].forEach(function (id) { $(id).addEventListener("change", function () {
@@ -501,7 +506,7 @@
         return (rows ? '<section class="ad-card"><h2 class="ad-h2">' + esc(sec.title) + "</h2>" + rows + "</section>" : "") + (ced && si === cedTras ? '<section class="ad-card" id="ad-cedula"></section>' : "");
       }).join("");
 
-      app.innerHTML = '<div class="ad-head"><div><a class="ad-back" href="#/respuestas">← Respuestas</a><h1 class="ad-h1">' + esc(s.summary.nombre || "Solicitud") + '</h1><p class="ad-muted">' + esc(s.formTitle) + " · " + esc(s.ref) + " · Recibida el " + esc(fecha(s.createdAt)) + "</p></div>" +
+      app.innerHTML = '<div class="ad-head"><div><a class="ad-back" href="#/respuestas">← Respuestas</a><h1 class="ad-h1">' + esc(s.summary.nombre || "Solicitud") + "</h1>" + (esDenuncia(s.formTitle) ? CHIP_DENUNCIA : "") + '<p class="ad-muted">' + esc(s.formTitle) + " · " + esc(s.ref) + " · Recibida el " + esc(fecha(s.createdAt)) + "</p></div>" +
         '<div class="ad-head-actions">' + (allFiles.length ? '<button class="btn btn-primary btn-sm" type="button" id="d-zip">Descargar todos los archivos (.zip)</button>' : "") + "</div></div>" +
         '<div class="ad-detail"><div class="ad-detail-main">' + blocks + '<section class="ad-card" id="ad-docs"></section></div>' +
         '<aside class="ad-detail-side"><section class="ad-card"><h2 class="ad-h2">Seguimiento</h2>' +
