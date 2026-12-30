@@ -1902,3 +1902,24 @@ a.ad-tr:hover {
 .cd-giro { width: 18px; height: 18px; border: 3px solid rgba(255, 255, 255, 0.25); border-top-color: #1d8077; border-radius: 50%; animation: cd-giro 0.9s linear infinite; }
 @keyframes cd-giro { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .cd-giro { animation-duration: 3s; } }
+
+/* Denuncias de siniestro en rojo, para distinguirlas de las altas */
+.ad-chip.ad-chip--denuncia {
+  background: #c62f3b;
+  border-color: #c62f3b;
+  color: #fff;
+}
+.ad-tr.ad-tr--denuncia {
+  background: rgba(230, 57, 70, 0.16);
+  box-shadow: inset 5px 0 0 #e63946;
+}
+a.ad-tr.ad-tr--denuncia:hover {
+  background: rgba(230, 57, 70, 0.26);
+}
+.ad-name .ad-chip--denuncia {
+  margin-left: 0.35rem;
+  vertical-align: middle;
+}
+.ad-form.ad-form--denuncia {
+  border-color: #e63946;
+}
