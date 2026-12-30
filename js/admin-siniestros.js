@@ -15,6 +15,9 @@
     { id: "cerrado", label: "Cerrado" }
   ];
   var CERRADOS = ["aprobado", "rechazado", "cerrado"];
+  // Color de la fila: rojo si falta cargarlo en la compañía, verde si ya está denunciado
+  var SIN_CARGAR = ["recibido", "falta_doc"];
+  var CARGADOS = ["denunciado", "tramite", "aprobado"];
   var COMPANIAS = ["Zurich", "La Segunda", "Federación Patronal", "San Cristóbal", "Sancor Seguros", "Galicia Seguros", "Mercantil Andina", "Premiar", "Universal Assistance"];
 
   function $(id) { return document.getElementById(id); }
@@ -22,6 +25,7 @@
   function dmy(iso) { return iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : ""; }
   function label(id) { var e = ESTADOS.filter(function (x) { return x.id === id; })[0]; return e ? e.label : id; }
   function badge(id) { return '<span class="ad-status ad-status--s-' + esc(id) + '">' + esc(label(id)) + "</span>"; }
+  function color(s) { return SIN_CARGAR.indexOf(s.estado) >= 0 ? " sn-tr--falta" : CARGADOS.indexOf(s.estado) >= 0 ? " sn-tr--ok" : ""; }
   function abierto(s) { return CERRADOS.indexOf(s.estado) < 0; }
   function primerNombre(n) { return String(n || "").trim().split(/[ ,]+/)[0] || ""; }
 
@@ -48,7 +52,7 @@
         });
         $("s-list").innerHTML = rows.length ? '<div class="ad-table sn-table" role="table" aria-label="Siniestros"><div class="ad-tr ad-th" role="row"><span role="columnheader">Asegurado</span><span role="columnheader">Siniestro</span><span role="columnheader">Compañía</span><span role="columnheader">Fecha del hecho</span><span role="columnheader">Estado</span></div>' +
           rows.map(function (s) {
-            return '<a class="ad-tr" role="row" href="#/siniestros/' + esc(s.id) + '"><span role="cell" class="ad-name">' + esc(s.asegurado || "(sin nombre)") + "<small>" + esc(s.ref) + '</small></span><span role="cell">' + esc(s.tipoLabel) + "<small>Patente " + esc(s.patente) + '</small></span><span role="cell">' + esc(s.compania || "Sin definir") + (s.nroSiniestro ? "<small>N.º " + esc(s.nroSiniestro) + "</small>" : "") + '</span><span role="cell">' + esc(dmy(s.fecha)) + '</span><span role="cell">' + badge(s.estado) + (s.pendientes && abierto(s) ? '<small class="sn-falta">Faltan ' + s.pendientes + " documento" + (s.pendientes === 1 ? "" : "s") + "</small>" : "") + "</span></a>";
+            return '<a class="ad-tr' + color(s) + '" role="row" href="#/siniestros/' + esc(s.id) + '"><span role="cell" class="ad-name">' + esc(s.asegurado || "(sin nombre)") + "<small>" + esc(s.ref) + '</small></span><span role="cell">' + esc(s.tipoLabel) + "<small>Patente " + esc(s.patente) + '</small></span><span role="cell">' + esc(s.compania || "Sin definir") + (s.nroSiniestro ? "<small>N.º " + esc(s.nroSiniestro) + "</small>" : "") + '</span><span role="cell">' + esc(dmy(s.fecha)) + '</span><span role="cell">' + badge(s.estado) + (s.pendientes && abierto(s) ? '<small class="sn-falta">Faltan ' + s.pendientes + " documento" + (s.pendientes === 1 ? "" : "s") + "</small>" : "") + "</span></a>";
           }).join("") + "</div>"
           : '<div class="ad-card"><p class="ad-muted">' + (all.length ? "No hay siniestros con esos filtros." : "Todavía no llegó ninguna denuncia desde que se activó esta sección. Las nuevas denuncias de la web van a aparecer acá.") + "</p></div>";
       }

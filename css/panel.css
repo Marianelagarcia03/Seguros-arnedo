@@ -1686,29 +1686,42 @@ a.ad-tr:hover {
 /* ==========================================================================
    Siniestros denunciados desde la web (js/admin-siniestros.js)
    ========================================================================== */
-.ad-status--s-recibido {
-  color: var(--c-gold);
-  background: rgba(201, 173, 85, 0.14);
-}
-
+/* Rojo: falta cargarlo en la compañía */
+.ad-status--s-recibido,
 .ad-status--s-falta_doc {
-  color: #f0a39d;
-  background: rgba(224, 103, 95, 0.14);
+  color: #fff;
+  background: #c62f3b;
 }
 
-.ad-status--s-denunciado {
-  color: #7fc8e0;
-  background: rgba(51, 141, 153, 0.18);
-}
-
-.ad-status--s-tramite {
-  color: #b9a6f2;
-  background: rgba(140, 120, 220, 0.15);
-}
-
+/* Verde: ya está denunciado en la compañía */
+.ad-status--s-denunciado,
+.ad-status--s-tramite,
 .ad-status--s-aprobado {
-  color: var(--c-success);
+  color: #fff;
+  background: #1d7a5a;
+}
+
+.ad-tr.sn-tr--falta {
+  background: rgba(230, 57, 70, 0.16);
+  box-shadow: inset 5px 0 0 #e63946;
+}
+
+a.ad-tr.sn-tr--falta:hover {
+  background: rgba(230, 57, 70, 0.26);
+}
+
+.ad-tr.sn-tr--ok {
   background: rgba(63, 191, 152, 0.14);
+  box-shadow: inset 5px 0 0 #3fbf98;
+}
+
+a.ad-tr.sn-tr--ok:hover {
+  background: rgba(63, 191, 152, 0.24);
+}
+
+/* Documentos pendientes en un caso ya cargado: dorado, para no confundir con el rojo */
+.ad-tr.sn-tr--ok .sn-falta {
+  color: var(--c-gold) !important;
 }
 
 .ad-status--s-rechazado,
