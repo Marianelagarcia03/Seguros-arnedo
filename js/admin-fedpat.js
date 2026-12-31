@@ -31,7 +31,7 @@
       else if (j.faltan.length) h += "<p><b>Falta cargar en Netlify:</b></p><ul>" + j.faltan.map(function (v) { return "<li><code>" + esc(v) + "</code></li>"; }).join("") + "</ul>";
       else if (!j.conectado) h += "<p><b>No se pudo ingresar.</b> " + esc(j.error) + "</p>";
       else h += "<p><b>Conexión correcta.</b></p>" + lista("Productos habilitados para cotizar", j.cotizar, filaRamo) + lista("Productos habilitados para emitir", j.emitir, filaRamo);
-      app.innerHTML = h;
+      app.innerHTML = '<div class="fp">' + h + "</div>";
     }).catch(function (e) { if (e.message !== "401") app.innerHTML = '<p class="ad-muted">No se pudo conectar con el servidor.</p>'; });
   }
 
@@ -40,12 +40,12 @@
     app.innerHTML = '<p class="ad-muted">Cargando producto…</p>';
     P().api("GET", "/fedpat/producto/" + encodeURIComponent(ramo) + "/" + encodeURIComponent(prod)).then(function (j) {
       if (!j.ok) { app.innerHTML = volver() + "<p>" + esc(j.error) + "</p>"; return; }
-      app.innerHTML = volver() + '<h1 class="ad-h1">Ramo ' + esc(ramo) + " · Producto " + esc(prod) + "</h1>" +
+      app.innerHTML = '<div class="fp">' + volver() + '<h1 class="ad-h1">Ramo ' + esc(ramo) + " · Producto " + esc(prod) + "</h1>" +
         lista("Planes", j.planes, function (x) { return "<li><b>" + esc(x.codigo_plan) + "</b> · " + esc(x.descripcion) + (x.detalle ? "<br>" + esc(x.detalle) : "") + "</li>"; }) +
         lista("Vigencias", j.vigencias, function (x) { return "<li><b>" + esc(x.codigo_vigencia) + "</b> · " + esc(x.descripcion) + "</li>"; }) +
         lista("Coberturas", j.coberturas, function (x) {
           return "<li><b>" + esc(x.descripcion) + "</b><ul>" + (x.coberturas || []).map(function (c) { return "<li>" + esc(typeof c === "object" ? campo(c, /^descripcion/) || campo(c, /^codigo/) : c) + "</li>"; }).join("") + "</ul></li>";
-        });
+        }) + "</div>";
     }).catch(function (e) { if (e.message !== "401") app.innerHTML = volver() + '<p class="ad-muted">No se pudo conectar con el servidor.</p>'; });
   }
 

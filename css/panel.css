@@ -768,6 +768,31 @@
   background: rgba(43, 163, 137, 0.15);
 }
 
+/* Con seis secciones, en pantallas medianas el menú pasa a una segunda fila */
+@media (min-width: 721px) and (max-width: 1180px) {
+  .ad-top-in {
+    flex-wrap: wrap;
+    gap: 0.3rem 1rem;
+    padding: 0.5rem 0;
+  }
+
+  .ad-tabs {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .ad-tabs a {
+    flex: none;
+  }
+}
+
+/* Federación Patronal (js/admin-fedpat.js) */
+.fp ul {
+  margin: 0 0 1rem;
+  padding-left: 1.3rem;
+}
+
 /* Editor */
 .ad-note {
   padding: 0.8rem 1rem;
