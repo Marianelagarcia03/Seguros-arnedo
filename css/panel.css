@@ -757,6 +757,17 @@
   transform: none;
 }
 
+/* Botones secundarios del panel: letra clara sobre el fondo oscuro */
+.ad-body .btn-outline {
+  color: var(--c-cream);
+  border-color: var(--c-line-strong);
+}
+
+.ad-body .btn-outline:hover {
+  border-color: var(--c-aqua);
+  background: rgba(43, 163, 137, 0.15);
+}
+
 /* Editor */
 .ad-note {
   padding: 0.8rem 1rem;

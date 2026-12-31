@@ -178,6 +178,7 @@
     if (parts[0] === "siniestros" && window.JMASiniestros) { dirty = false; return window.JMASiniestros.route(parts.slice(1), params); }
     if (parts[0] === "consultas" && window.JMAConsultas) { dirty = false; return window.JMAConsultas.route(parts.slice(1), params); }
     if (parts[0] === "productores" && window.JMAProductores) { dirty = false; return window.JMAProductores.route(parts.slice(1), params); }
+    if (parts[0] === "fedpat" && window.JMAFedpat) { dirty = false; return window.JMAFedpat.route(parts.slice(1)); }
     return viewFormularios();
   }
   var lastHash = location.hash, skip = false;
