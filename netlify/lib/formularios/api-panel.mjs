@@ -14,6 +14,7 @@ import { ESTADOS_CONSULTA, actualizarConsulta, borrarConsulta } from "../consult
 import { ESTADOS_SINIESTRO, actualizarSiniestro, borrarSiniestro } from "../siniestros.mjs";
 import { handleDocumentos, borrarDocumentos } from "../documentos.mjs";
 import { normalizarCedula } from "../cedula.mjs";
+import { handleFedpat } from "../fedpat.mjs";
 
 const ID_RE = /^[A-Za-z0-9_-]{8,40}$/;
 const newSlug = () => randomId(16); // 22 caracteres aleatorios: imposible de adivinar
@@ -164,6 +165,9 @@ export async function handle(req, env = process.env, fetchImpl = fetch) {
 
   // ---------- Organización de Productores ----------
   if (parts[0] === "productores") return handleProductores(req, env, store, parts.slice(1), session, url);
+
+  // ---------- API de Federación Patronal ----------
+  if (parts[0] === "fedpat") return handleFedpat(req, env, parts.slice(1), fetchImpl);
 
   // ---------- Documentación adjunta desde el panel ----------
   if (parts[0] === "documentos") return handleDocumentos(req, store, parts.slice(1), session, url);
